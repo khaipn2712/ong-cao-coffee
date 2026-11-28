@@ -1312,6 +1312,62 @@ html.pt-leave body > :not(.site-header):not(script) { opacity: 0; transform: tra
 .js .rv-img:not(.is-in) { clip-path: inset(100% -48px -48px -48px); }
 .js .rv-img:not(.is-in) > .ph { scale: 1.06; }
 
+/* ================= Menu thả xuống (màn rộng) =================
+   Viên nền mờ trượt theo mục đang rê; một khung menu duy nhất trượt và co giãn sang mục mới. */
+.nav__pill, .navpanel, .nav__chev { display: none; }
+@media (min-width: 1181px) {
+  .nav { position: relative; gap: 2px; align-items: center; }
+  .nav a { position: relative; z-index: 1; display: inline-flex; align-items: center; padding: 7px 12px; border-radius: 999px; }
+  .nav a:hover { text-decoration: none; }
+  .nav a[aria-current="page"]:hover { text-decoration: underline; text-decoration-color: var(--cherry); }
+  .nav__chev { display: block; width: 12px; height: 12px; margin-left: 4px; transition: rotate .35s cubic-bezier(.22, 1, .36, 1); }
+  .nav__chev path { stroke-width: 1.6; }
+  .nav a[aria-expanded="true"] .nav__chev { rotate: 180deg; }
+  .nav__pill {
+    display: block; position: absolute; z-index: 0; left: 0; top: 50%; height: 34px; width: var(--w, 0px);
+    translate: var(--x, 0px) -50%; border-radius: 999px; background: rgba(19, 48, 79, .07);
+    opacity: 0; pointer-events: none;
+    transition: translate .4s cubic-bezier(.22, 1, .36, 1), width .4s cubic-bezier(.22, 1, .36, 1), opacity .25s ease;
+  }
+  .nav__pill.is-on { opacity: 1; }
+
+  .navpanel { display: block; position: absolute; left: 0; right: 0; top: 100%; height: 0; pointer-events: none; }
+  .navpanel__box {
+    position: absolute; top: 6px; left: 0; translate: var(--px, 0px) 0;
+    width: calc(var(--pw, 0px) + 2px); height: calc(var(--ph, 0px) + 2px); overflow: hidden;
+    background: var(--blossom); border: 1px solid var(--line-soft); border-radius: 16px;
+    box-shadow: 0 18px 40px rgba(19, 48, 79, .12);
+    opacity: 0; transform: translateY(8px) scale(.985); transform-origin: 0 0;
+    transition: opacity .22s ease, transform .35s cubic-bezier(.22, 1, .36, 1),
+      translate .45s cubic-bezier(.22, 1, .36, 1), width .45s cubic-bezier(.22, 1, .36, 1), height .45s cubic-bezier(.22, 1, .36, 1);
+  }
+  .navpanel.is-open { pointer-events: auto; }
+  .navpanel.is-open .navpanel__box { opacity: 1; transform: none; }
+  .navpanel__in { display: flex; gap: 36px; width: max-content; padding: 20px 22px 18px; transition: opacity .25s ease .05s; }
+  .navpanel__in.is-swap { opacity: 0; transition: none; }
+  .navpanel__col { min-width: 220px; }
+  .navpanel__col ul { display: grid; gap: 2px; }
+  .navpanel__h { margin-bottom: 10px; font-size: 11px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  .navpanel__item {
+    display: flex; align-items: flex-start; gap: 12px; margin: 0 -10px; padding: 8px 10px; border-radius: 10px;
+    color: var(--ink); text-decoration: none; transition: background-color .25s ease;
+  }
+  .navpanel__item:hover, .navpanel__item:focus-visible { background: var(--mist); }
+  .navpanel__ico {
+    flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 9px;
+    border: 1px solid rgba(19, 48, 79, .16); color: var(--ink);
+    transition: background-color .3s ease, color .3s ease, border-color .3s ease;
+  }
+  .navpanel__ico svg { width: 18px; height: 18px; }
+  .navpanel__ico svg * { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .navpanel__num { font-family: var(--serif); font-size: 14px; font-weight: 500; letter-spacing: 0; }
+  .navpanel__item:hover .navpanel__ico, .navpanel__item:focus-visible .navpanel__ico { background: var(--ink); border-color: var(--ink); color: var(--blossom); }
+  .navpanel__txt { display: grid; gap: 1px; padding-top: 1px; }
+  .navpanel__label { font-size: 14.5px; font-weight: 600; line-height: 1.3; white-space: nowrap; }
+  .navpanel__desc { font-size: 12.5px; line-height: 1.4; color: var(--muted); white-space: nowrap; transition: color .3s ease; }
+  .navpanel__item:hover .navpanel__desc { color: var(--ink); }
+}
+
 /* ================= Vùng bấm và link chưa có đích ================= */
 a[aria-disabled="true"] { cursor: default; }
 .draft-note__close { min-width: 44px; min-height: 44px; display: grid; place-items: center; }

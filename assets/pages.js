@@ -86,6 +86,19 @@
   // Bản 10kweb bỏ phần thu nhỏ và làm tối thẻ phía trên để chuyển động nhẹ hơn.
   function stack() {}
 
+  /* Mở trang với #loc-<loại> (từ menu thả xuống): chọn sẵn bộ lọc rồi cuộn tới danh sách */
+  function hashFilter() {
+    var m = location.hash.match(/^#loc-([a-z-]+)$/);
+    if (!m) return;
+    var chip = document.querySelector('.chips .chip[data-v="' + m[1] + '"]');
+    if (!chip) return;
+    chip.click();
+    var list = document.getElementById('danh-sach') || document.getElementById('tat-ca-bai');
+    if (list) list.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+  }
+  window.addEventListener('hashchange', hashFilter);
+  window.addEventListener('load', hashFilter);
+
   // Đăng ký nhận thư (các form phụ trên trang con)
   $$('.js-signup').forEach(function (f) {
     var input = f.querySelector('input'), msg = f.parentElement.querySelector('.nsub__msg');
