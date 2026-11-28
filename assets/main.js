@@ -133,9 +133,9 @@
     nav.insertBefore(pill, nav.firstChild);
     var panel = document.createElement('div');
     panel.className = 'navpanel'; panel.id = 'navPanel';
-    panel.innerHTML = '<div class="navpanel__box"><div class="navpanel__in"></div></div>';
+    panel.innerHTML = '<span class="navpanel__bridge" aria-hidden="true"></span><div class="navpanel__box"><div class="navpanel__in"></div></div>';
     header.appendChild(panel);
-    var box = panel.firstChild, inner = box.firstChild;
+    var bridge = panel.firstChild, box = panel.lastChild, inner = box.firstChild;
 
     links.forEach(function (a) {
       if (!MENU[a.dataset.page]) return;
@@ -167,7 +167,7 @@
       pill.classList.add('is-on');
     }
 
-    var openKey = null, openLink = null, closeT = null, quiet = false;
+    var openKey = null, openLink = null, closeT = null, quiet = false, touch = false;
     function open(a) {
       clearTimeout(closeT);
       var key = a.dataset.page;
@@ -186,6 +186,10 @@
       box.style.setProperty('--pw', w + 'px');
       box.style.setProperty('--ph', h + 'px');
       if (!wasOpen) { void box.offsetWidth; box.style.transition = ''; }
+      // Cầu nối phủ từ đáy mục menu xuống khung, rộng đủ cả mục lẫn khung
+      var bl = Math.min(x, ar.left - hr.left), br = Math.max(x + w + 2, ar.right - hr.left);
+      bridge.style.left = bl + 'px'; bridge.style.width = (br - bl) + 'px';
+      bridge.style.top = (ar.bottom - hr.bottom) + 'px'; bridge.style.height = (hr.bottom - ar.bottom + 10) + 'px';
       requestAnimationFrame(function () { inner.classList.remove('is-swap'); });
       panel.classList.add('is-open');
       if (openLink) openLink.setAttribute('aria-expanded', 'false');
@@ -200,12 +204,18 @@
         openKey = null; openLink = null;
         placePill(nav.matches(':hover') ? nav.querySelector('a:hover') : null);
       };
-      if (now) doClose(); else closeT = setTimeout(doClose, 140);
+      if (now) doClose(); else closeT = setTimeout(doClose, 220);
     }
 
     links.forEach(function (a) {
       a.addEventListener('pointerenter', function (e) { if (wide.matches && e.pointerType !== 'touch') open(a); });
-      a.addEventListener('focus', function () { if (wide.matches && !quiet) open(a); quiet = false; });
+      // Chuột đang nằm sẵn trên mục khi trang mới tải xong: chỉ cần nhích là mở
+      a.addEventListener('pointermove', function (e) { if (wide.matches && e.pointerType !== 'touch' && openLink !== a) open(a); });
+      // Chạm trên màn cảm ứng rộng: đi thẳng tới trang, không mở khung
+      a.addEventListener('pointerdown', function (e) { touch = e.pointerType === 'touch'; });
+      a.addEventListener('focus', function () { if (wide.matches && !quiet && !touch) open(a); quiet = false; touch = false; });
+      // Bấm sang trang khác: đóng ngay để khung không lọt vào hiệu ứng chuyển trang
+      a.addEventListener('click', function () { close(true); placePill(null); });
       a.addEventListener('keydown', function (e) {
         if (e.key === 'ArrowDown' && openLink === a) {
           e.preventDefault();
@@ -235,9 +245,22 @@
       }
     });
     header.addEventListener('focusout', function () {
-      setTimeout(function () { if (!header.contains(document.activeElement)) close(true); }, 0);
+      setTimeout(function () {
+        var el = document.activeElement;
+        if (!nav.contains(el) && !panel.contains(el)) { close(true); if (!nav.matches(':hover')) placePill(null); }
+      }, 0);
     });
-    panel.addEventListener('click', function (e) { if (e.target.closest('a')) close(true); });
+    panel.addEventListener('click', function (e) {
+      var a = e.target.closest('a');
+      if (!a) return;
+      close(true); placePill(null);
+      // Bấm lại đúng mục đang mở (cùng trang, cùng #): trình duyệt không báo hashchange, tự báo để bộ lọc chạy lại
+      var u = new URL(a.href, location.href);
+      if (u.pathname === location.pathname && u.hash && u.hash === location.hash) setTimeout(function () { window.dispatchEvent(new HashChangeEvent('hashchange')); }, 0);
+    });
+    // Rời trang hoặc quay lại bằng nút Back: luôn bắt đầu ở trạng thái đóng
+    ['pageswap', 'pagehide'].forEach(function (ev) { window.addEventListener(ev, function () { close(true); placePill(null); }); });
+    window.addEventListener('pageshow', function (e) { if (e.persisted) { close(true); placePill(null); } });
     wide.addEventListener('change', function () { close(true); });
     window.addEventListener('scroll', function () { if (openKey && !panel.matches(':hover') && !nav.matches(':hover')) close(true); }, { passive: true });
   })();

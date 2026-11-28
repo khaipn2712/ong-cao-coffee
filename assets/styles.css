@@ -1342,6 +1342,8 @@ html.pt-leave body > :not(.site-header):not(script) { opacity: 0; transform: tra
       translate .45s cubic-bezier(.22, 1, .36, 1), width .45s cubic-bezier(.22, 1, .36, 1), height .45s cubic-bezier(.22, 1, .36, 1);
   }
   .navpanel.is-open { pointer-events: auto; }
+  .navpanel__bridge { position: absolute; display: none; }
+  .navpanel.is-open .navpanel__bridge { display: block; }
   .navpanel.is-open .navpanel__box { opacity: 1; transform: none; }
   .navpanel__in { display: flex; gap: 36px; width: max-content; padding: 20px 22px 18px; transition: opacity .25s ease .05s; }
   .navpanel__in.is-swap { opacity: 0; transition: none; }
