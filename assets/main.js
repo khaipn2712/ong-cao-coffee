@@ -47,113 +47,116 @@
   });
 
   /* ---------- Menu thả xuống trên màn rộng ----------
-     Học nhịp của mẫu "dropdown navigation": một viên nền mờ trượt theo mục đang rê,
-     mũi tên xoay khi mở, một khung menu duy nhất co giãn và trượt sang mục mới
-     thay vì đóng rồi mở lại. Cấu trúc header giữ nguyên: menu con dựng bằng JS từ
-     dữ liệu dưới đây, nên 7 file HTML không phải sửa. Mở được bằng chuột và bàn phím;
-     màn hẹp (nút "Menu") giữ danh sách cũ. */
+     Học nhịp của mẫu "dropdown navigation": viên nền mờ trượt theo mục đang rê, mũi tên xoay,
+     một khung dùng chung đổi nội dung và co giãn chiều cao thay vì đóng rồi mở lại.
+     Khung gắn liền dưới thanh menu, cùng nền giấy, chia ba cột theo lưới trang:
+     lời dẫn của trang, danh sách mục (chữ Fraunces, số thứ tự, không icon), ô nổi bật nền mực
+     có đường đồng mức. Menu con dựng bằng JS nên header của 7 file HTML giữ nguyên.
+     Mở bằng chuột hoặc bàn phím; màn hẹp (nút "Menu") giữ danh sách cũ. */
   (function () {
     var wide = window.matchMedia('(min-width: 1181px)');
     function t(vi, en) { return '<span lang="vi">' + vi + '</span><span lang="en">' + en + '</span>'; }
-    // Icon nét mảnh 24 × 24, cùng nét với icon của trang
-    var I = {
-      book: '<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v15H5.5A1.5 1.5 0 0 0 4 20.5zM20 5.5A1.5 1.5 0 0 0 18.5 4H13v15h5.5a1.5 1.5 0 0 1 1.5 1.5z"/>',
-      pin: '<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0C18.5 15.4 12 21 12 21z"/><circle cx="12" cy="10" r="2.4"/>',
-      seal: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/>',
-      bag: '<path d="M6 8h12l-1 12H7zM9 8V6.5a3 3 0 0 1 6 0V8"/>',
-      bean: '<path d="M12 3.5c4 0 6.5 3.6 6.5 8.5s-2.5 8.5-6.5 8.5S5.5 16.9 5.5 12 8 3.5 12 3.5z"/><path d="M12 4c-2 3-2 5 0 8s2 5 0 8"/>',
-      cup: '<path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5zM16 10.5h1.5a2.5 2.5 0 0 1 0 5H16M8 3.5c0 1.5 1 1.5 1 3M12 3.5c0 1.5 1 1.5 1 3"/>',
-      drop: '<path d="M12 3.5s6 6.4 6 10.5a6 6 0 0 1-12 0C6 9.9 12 3.5 12 3.5z"/>',
-      spark: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>',
-      cal: '<rect x="4" y="5.5" width="16" height="14" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>',
-      flower: '<circle cx="12" cy="12" r="2.2"/><path d="M12 9.8c-1.6-2.4-1.6-4.6 0-6.3 1.6 1.7 1.6 3.9 0 6.3zM12 14.2c1.6 2.4 1.6 4.6 0 6.3-1.6-1.7-1.6-3.9 0-6.3zM9.8 12c-2.4 1.6-4.6 1.6-6.3 0 1.7-1.6 3.9-1.6 6.3 0zM14.2 12c2.4-1.6 4.6-1.6 6.3 0-1.7 1.6-3.9 1.6-6.3 0z"/>',
-      leaf: '<path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14zM5 19l7-7"/>',
-      basket: '<path d="M4 10h16l-1.5 9h-13zM8 10l3-6M16 10l-3-6"/>',
-      sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/>',
-      flame: '<path d="M12 21c-3.6 0-6-2.4-6-5.6 0-3.4 2.6-5 3.4-8.4 1.8 1.2 2.4 3 2.4 4.4.9-.6 1.5-1.8 1.5-3.3 2.4 1.8 4.7 4.2 4.7 7.3 0 3.2-2.4 5.6-6 5.6z"/>',
-      news: '<rect x="4" y="4.5" width="16" height="15" rx="2"/><path d="M8 9h8M8 12.5h8M8 16h5"/>',
-      mail: '<rect x="3.5" y="6" width="17" height="12" rx="2"/><path d="M4 7l8 6 8-6"/>',
-      grid: '<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>'
-    };
-    function n(roman) { return '<b class="navpanel__num">' + roman + '</b>'; }
+    var ARROW = '<svg class="navpanel__arr" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5"/></svg>';
     var MENU = {
-      'lich-su': [{ h: t('Năm chương', 'Five chapters'), items: [
-        ['lich-su.html#chuong-1', n('I'), t('Những năm đầu', 'The early years'), t('Chương I', 'Chapter I')],
-        ['lich-su.html#chuong-2', n('II'), t('Đất mới ở Đắk Mil, Đức Lập', 'New land at Đắk Mil, Đức Lập'), t('Chương II', 'Chapter II')],
-        ['lich-su.html#chuong-3', n('III'), t('Mẻ rang bằng tay', 'Roasting by hand'), t('Chương III', 'Chapter III')],
-        ['lich-su.html#chuong-4', n('IV'), t('Giữ lời ông', 'Keeping his word'), t('Chương IV', 'Chapter IV')],
-        ['lich-su.html#chuong-5', n('V'), t('Ông Cao Coffee hôm nay', 'Ông Cao Coffee today'), t('Chương V', 'Chapter V')]
-      ] }],
-      've-ong-cao': [{ h: t('Thương hiệu', 'The brand'), items: [
-        ['ve-ong-cao.html#cau-chuyen', I.book, t('Câu chuyện thương hiệu', 'Our story'), t('Một nhà, một giống Robusta', 'One family, one Robusta')],
-        ['ve-ong-cao.html#nguyen-tac', I.seal, t('Bốn điều nhà mình giữ', 'Four things we keep'), t('Cách nhà mình làm cà phê', 'How the family makes coffee')]
-      ] }, { h: t('Nơi chốn', 'Places'), items: [
-        ['ve-ong-cao.html#noi-chon', I.pin, t('Nông trại và cửa hàng', 'Farm and shop'), t('Rừng Lạnh, Đức An và TP.HCM', 'Rừng Lạnh, Đức An and HCMC')],
-        ['ve-ong-cao.html#ca-phe', I.bean, t('Cà phê của nhà', 'Our coffee'), t('Bốn dòng sản phẩm', 'Four product lines')]
-      ] }],
-      'san-pham': [{ h: t('Theo loại', 'By type'), items: [
-        ['san-pham.html#loc-hat-rang', I.bean, t('Hạt rang', 'Whole bean'), t('Tự xay theo cách pha', 'Grind for your brew')],
-        ['san-pham.html#loc-bot', I.cup, t('Cà phê bột', 'Ground'), t('Xay sẵn cho phin', 'Ready for the phin')],
-        ['san-pham.html#loc-drip', I.drop, t('Drip bag', 'Drip bag'), t('Túi lọc cho buổi sáng vội', 'For busy mornings')],
-        ['san-pham.html#loc-hat-nhan', I.leaf, t('Hạt nhân', 'Green beans'), t('Chưa rang, cho người tự rang', 'Unroasted, for home roasters')]
-      ] }, { h: t('Gợi ý', 'Guide'), items: [
-        ['san-pham.html#danh-sach', I.grid, t('Tất cả sản phẩm', 'All products'), t('Một giống, bốn cách', 'One bean, four ways')],
-        ['san-pham.html#chon-theo-cach-pha', I.spark, t('Chọn theo cách pha', 'Pick by brew method'), t('Phin, máy, cold brew…', 'Phin, espresso, cold brew…')]
-      ] }],
-      'van-hoa': [{ h: t('Văn hoá cà phê', 'Coffee culture'), items: [
-        ['van-hoa.html#tu-phin-den-tach', I.book, t('Từ phin đến tách', 'From phin to cup'), t('Cách người Việt uống cà phê', 'How Vietnam drinks coffee')],
-        ['van-hoa.html#meo-pha', I.spark, t('Mẹo pha ở nhà', 'Tips at home'), t('Nước, nhiệt độ, độ xay', 'Water, heat, grind')]
-      ] }, { h: t('Hướng dẫn', 'How-to'), items: [
-        ['van-hoa.html#pha', I.cup, t('Hướng dẫn pha', 'Brew guide'), t('Tám cách pha, có hẹn giờ', 'Eight methods, with a timer')]
-      ] }],
-      'mot-nam': [{ h: t('Năm giai đoạn', 'Five stages'), items: [
-        ['mot-nam.html#giai-doan-1', I.flower, t('Hoa nở', 'Blossom'), t('Tháng 2–3', 'Feb–Mar')],
-        ['mot-nam.html#giai-doan-2', I.leaf, t('Nuôi quả', 'Growing'), t('Tháng 4–10', 'Apr–Oct')],
-        ['mot-nam.html#giai-doan-3', I.basket, t('Chín và hái', 'Harvest'), t('Tháng 11–1', 'Nov–Jan')]
-      ] }, { h: '&nbsp;', items: [
-        ['mot-nam.html#giai-doan-4', I.sun, t('Phơi', 'Drying'), t('Tháng 12–2', 'Dec–Feb')],
-        ['mot-nam.html#giai-doan-5', I.flame, t('Rang', 'Roasting'), t('Quanh năm', 'All year')],
-        ['mot-nam.html#ycal', I.cal, t('Lịch mùa vụ', 'Season calendar'), t('Cả năm trên một trang', 'The whole year at a glance')]
-      ] }],
-      'nhat-ky': [{ h: t('Bản tin', 'Newsletter'), items: [
-        ['nhat-ky.html#bai-noi-bat', I.news, t('Bài nổi bật', 'Featured'), t('Chuyện mới nhất từ Đức An', 'The latest from Đức An')],
-        ['nhat-ky.html#nhan-thu', I.mail, t('Nhận thư mỗi mùa', 'Get the seasonal letter'), t('Không gửi quảng cáo', 'No advertising')]
-      ] }, { h: t('Chủ đề', 'Topics'), items: [
-        ['nhat-ky.html#loc-nong-trai', I.leaf, t('Nông trại', 'Farm'), t('Mùa vụ và đất', 'Seasons and soil')],
-        ['nhat-ky.html#loc-huong-dan', I.cup, t('Hướng dẫn', 'Guides'), t('Pha ngon hơn ở nhà', 'Better coffee at home')],
-        ['nhat-ky.html#loc-cau-chuyen', I.book, t('Câu chuyện', 'Stories'), t('Người trong nhà', 'The family')]
-      ] }]
+      'lich-su': {
+        title: t('Lịch sử', 'History'), lead: t('Từ 1954, chuyện nhà trong từng mẻ rang.', 'Since 1954, a family story in every roast.'),
+        items: [
+          ['lich-su.html#chuong-1', 'I', t('Những năm đầu', 'The early years')],
+          ['lich-su.html#chuong-2', 'II', t('Đất mới ở Đắk Mil, Đức Lập', 'New land at Đắk Mil, Đức Lập')],
+          ['lich-su.html#chuong-3', 'III', t('Mẻ rang bằng tay', 'Roasting by hand')],
+          ['lich-su.html#chuong-4', 'IV', t('Giữ lời ông', 'Keeping his word')],
+          ['lich-su.html#chuong-5', 'V', t('Ông Cao Coffee hôm nay', 'Ông Cao Coffee today')]
+        ],
+        feature: ['lich-su.html#chuong-1', t('Bắt đầu từ đầu', 'Start at the beginning'), t('Năm 1954, ông Cao vào Nam', '1954, Mr. Cao heads south'), t('Đọc chương I', 'Read chapter I')]
+      },
+      've-ong-cao': {
+        title: t('Về Ông Cao', 'About'), lead: t('Một nhà, một giống Robusta, rang bằng tay từ 1997.', 'One family, one Robusta, hand-roasted since 1997.'),
+        items: [
+          ['ve-ong-cao.html#cau-chuyen', '01', t('Câu chuyện thương hiệu', 'Our story')],
+          ['ve-ong-cao.html#nguyen-tac', '02', t('Bốn điều nhà mình giữ', 'Four things we keep')],
+          ['ve-ong-cao.html#noi-chon', '03', t('Nông trại và cửa hàng', 'Farm and shop')],
+          ['ve-ong-cao.html#ca-phe', '04', t('Cà phê của nhà', 'Our coffee')]
+        ],
+        feature: ['ve-ong-cao.html#noi-chon', t('Nông trại Rừng Lạnh', 'Rừng Lạnh farm'), t('Ghé nhà mình ở Đức An', 'Visit us in Đức An'), t('Xem nơi chốn', 'See the places')]
+      },
+      'san-pham': {
+        title: t('Sản phẩm', 'Products'), lead: t('Một giống Robusta, bốn cách đến tay bạn.', 'One Robusta, four ways to your cup.'),
+        items: [
+          ['san-pham.html#loc-hat-rang', '01', t('Hạt rang', 'Whole bean'), t('Tự xay theo cách pha', 'Grind for your brew')],
+          ['san-pham.html#loc-bot', '02', t('Cà phê bột', 'Ground'), t('Xay sẵn cho phin', 'Ready for the phin')],
+          ['san-pham.html#loc-drip', '03', t('Drip bag', 'Drip bag'), t('Cho buổi sáng vội', 'For busy mornings')],
+          ['san-pham.html#loc-hat-nhan', '04', t('Hạt nhân', 'Green beans'), t('Cho người tự rang', 'For home roasters')]
+        ],
+        feature: ['san-pham.html#chon-theo-cach-pha', t('Chưa biết chọn gì?', 'Not sure what to pick?'), t('Chọn theo cách bạn pha', 'Pick by how you brew'), t('Xem gợi ý', 'See the guide')]
+      },
+      'van-hoa': {
+        title: t('Văn hoá', 'Culture'), lead: t('Từ phin nhôm đến tách của bạn.', 'From the aluminium phin to your cup.'),
+        items: [
+          ['van-hoa.html#tu-phin-den-tach', '01', t('Từ phin đến tách', 'From phin to cup')],
+          ['van-hoa.html#pha', '02', t('Hướng dẫn pha', 'Brew guide')],
+          ['van-hoa.html#meo-pha', '03', t('Mẹo pha ở nhà', 'Tips at home')]
+        ],
+        feature: ['van-hoa.html#pha', t('Có hẹn giờ từng bước', 'With a step timer'), t('Tám cách pha, từ phin đến cold brew', 'Eight methods, phin to cold brew'), t('Mở hướng dẫn', 'Open the guide')]
+      },
+      'mot-nam': {
+        title: t('Một năm trên đất Đức An', 'A year in Đức An'), lead: t('Năm giai đoạn, từ hoa nở đến mẻ rang.', 'Five stages, from blossom to roast.'),
+        items: [
+          ['mot-nam.html#giai-doan-1', '01', t('Hoa nở', 'Blossom'), t('Tháng 2–3', 'Feb–Mar')],
+          ['mot-nam.html#giai-doan-2', '02', t('Nuôi quả', 'Growing'), t('Tháng 4–10', 'Apr–Oct')],
+          ['mot-nam.html#giai-doan-3', '03', t('Chín và hái', 'Harvest'), t('Tháng 11–1', 'Nov–Jan')],
+          ['mot-nam.html#giai-doan-4', '04', t('Phơi', 'Drying'), t('Tháng 12–2', 'Dec–Feb')],
+          ['mot-nam.html#giai-doan-5', '05', t('Rang', 'Roasting'), t('Quanh năm', 'All year')]
+        ],
+        feature: 'season'
+      },
+      'nhat-ky': {
+        title: t('Nhật ký từ Đức An', 'Journal from Đức An'), lead: t('Mỗi mùa một lá thư, không gửi quảng cáo.', 'One letter a season, never advertising.'),
+        items: [
+          ['nhat-ky.html#bai-noi-bat', '01', t('Bài nổi bật', 'Featured')],
+          ['nhat-ky.html#loc-nong-trai', '02', t('Nông trại', 'Farm')],
+          ['nhat-ky.html#loc-huong-dan', '03', t('Hướng dẫn', 'Guides')],
+          ['nhat-ky.html#loc-cau-chuyen', '04', t('Câu chuyện', 'Stories')]
+        ],
+        feature: ['nhat-ky.html#nhan-thu', t('Bản tin', 'Newsletter'), t('Nhận thư mỗi mùa từ nhà mình', 'Get our seasonal letter'), t('Đăng ký', 'Subscribe')]
+      }
     };
 
     var links = Array.prototype.slice.call(nav.querySelectorAll('a[data-page]'));
     if (!links.length) return;
-    var CHEV = '<svg class="nav__chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>';
     var pill = document.createElement('span');
     pill.className = 'nav__pill'; pill.setAttribute('aria-hidden', 'true');
     nav.insertBefore(pill, nav.firstChild);
     var panel = document.createElement('div');
     panel.className = 'navpanel'; panel.id = 'navPanel';
-    panel.innerHTML = '<span class="navpanel__bridge" aria-hidden="true"></span><div class="navpanel__box"><div class="navpanel__in"></div></div>';
+    panel.innerHTML = '<div class="wrap navpanel__in"></div>';
     header.appendChild(panel);
-    var bridge = panel.firstChild, box = panel.lastChild, inner = box.firstChild;
+    var inner = panel.firstChild;
 
     links.forEach(function (a) {
       if (!MENU[a.dataset.page]) return;
-      a.classList.add('has-sub');
-      a.insertAdjacentHTML('beforeend', CHEV);
+      a.insertAdjacentHTML('beforeend', '<svg class="nav__chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 6.5 8 10l3.5-3.5"/></svg>');
       a.setAttribute('aria-haspopup', 'true');
       a.setAttribute('aria-expanded', 'false');
       a.setAttribute('aria-controls', 'navPanel');
     });
 
+    function featureOf(m) {
+      if (m.feature !== 'season') return m.feature;
+      // Ô nổi bật của "Một năm": giai đoạn đang diễn ra hôm nay ở nông trại
+      var st = STAGES[nowIdx];
+      return ['mot-nam.html#giai-doan-' + (nowIdx + 1), t('Hôm nay ở Đức An', 'Today in Đức An'), t(st.status.vi, st.status.en), t('Xem giai đoạn này', 'See this stage')];
+    }
     function render(key) {
-      return MENU[key].map(function (col) {
-        return '<div class="navpanel__col"><p class="navpanel__h">' + col.h + '</p><ul>' + col.items.map(function (it) {
-          return '<li><a class="navpanel__item" href="' + it[0] + '"><span class="navpanel__ico">' +
-            (it[1].indexOf('navpanel__num') > -1 ? it[1] : '<svg viewBox="0 0 24 24" aria-hidden="true">' + it[1] + '</svg>') +
-            '</span><span class="navpanel__txt"><span class="navpanel__label">' + it[2] + '</span><span class="navpanel__desc">' + it[3] + '</span></span></a></li>';
-        }).join('') + '</ul></div>';
-      }).join('');
+      var m = MENU[key], f = featureOf(m);
+      var page = links.filter(function (a) { return a.dataset.page === key; })[0];
+      return '<div class="navpanel__intro"><p class="navpanel__title">' + m.title + '</p><p class="navpanel__lead">' + m.lead + '</p>' +
+        '<a class="navpanel__all" href="' + page.getAttribute('href') + '"><span class="uline">' + t('Xem cả trang', 'View the page') + '</span>' + ARROW + '</a></div>' +
+        '<ul class="navpanel__list">' + m.items.map(function (it) {
+          return '<li><a class="navpanel__item" href="' + it[0] + '"><span class="navpanel__num">' + it[1] + '</span>' +
+            '<span class="navpanel__label">' + it[2] + '</span>' + (it[3] ? '<span class="navpanel__meta">' + it[3] + '</span>' : '<span class="navpanel__meta"></span>') + ARROW + '</a></li>';
+        }).join('') + '</ul>' +
+        '<a class="navpanel__feat" href="' + f[0] + '"><span class="navpanel__kicker">' + f[1] + '</span><span class="navpanel__ftitle">' + f[2] + '</span>' +
+        '<span class="navpanel__cta">' + f[3] + '<span class="navpanel__go">' + ARROW + '</span></span></a>';
     }
 
     // Viên nền trượt theo mục đang rê hoặc đang mở
@@ -172,26 +175,13 @@
       clearTimeout(closeT);
       var key = a.dataset.page;
       placePill(a);
-      if (!MENU[key]) { close(true); placePill(a); return; }
-      if (openKey === key) return;
-      var wasOpen = panel.classList.contains('is-open');
-      // Đổi nội dung, đo kích thước mới; khung trượt và co giãn từ vị trí cũ sang
+      if (!MENU[key] || openKey === key) return;
       inner.classList.add('is-swap');
       inner.innerHTML = render(key);
-      var w = inner.scrollWidth, h = inner.scrollHeight;
-      var hr = header.getBoundingClientRect(), ar = a.getBoundingClientRect();
-      var x = Math.min(Math.max(ar.left - hr.left - 12, 16), hr.width - w - 16);
-      if (!wasOpen) box.style.transition = 'none';
-      box.style.setProperty('--px', x + 'px');
-      box.style.setProperty('--pw', w + 'px');
-      box.style.setProperty('--ph', h + 'px');
-      if (!wasOpen) { void box.offsetWidth; box.style.transition = ''; }
-      // Cầu nối phủ từ đáy mục menu xuống khung, rộng đủ cả mục lẫn khung
-      var bl = Math.min(x, ar.left - hr.left), br = Math.max(x + w + 2, ar.right - hr.left);
-      bridge.style.left = bl + 'px'; bridge.style.width = (br - bl) + 'px';
-      bridge.style.top = (ar.bottom - hr.bottom) + 'px'; bridge.style.height = (hr.bottom - ar.bottom + 10) + 'px';
-      requestAnimationFrame(function () { inner.classList.remove('is-swap'); });
+      panel.style.setProperty('--ph', inner.offsetHeight + 'px');
+      requestAnimationFrame(function () { requestAnimationFrame(function () { inner.classList.remove('is-swap'); }); });
       panel.classList.add('is-open');
+      header.classList.add('has-panel');
       if (openLink) openLink.setAttribute('aria-expanded', 'false');
       a.setAttribute('aria-expanded', 'true');
       openKey = key; openLink = a;
@@ -200,22 +190,25 @@
       clearTimeout(closeT);
       var doClose = function () {
         panel.classList.remove('is-open');
+        header.classList.remove('has-panel');
         if (openLink) openLink.setAttribute('aria-expanded', 'false');
         openKey = null; openLink = null;
-        placePill(nav.matches(':hover') ? nav.querySelector('a:hover') : null);
+        placePill(null);
       };
-      if (now) doClose(); else closeT = setTimeout(doClose, 220);
+      if (now) doClose(); else closeT = setTimeout(doClose, 200);
     }
+    // Đổi ngôn ngữ khi đang mở: đo lại chiều cao
+    langButtons.forEach(function (b) { b.addEventListener('click', function () { if (openKey) panel.style.setProperty('--ph', inner.offsetHeight + 'px'); }); });
 
     links.forEach(function (a) {
       a.addEventListener('pointerenter', function (e) { if (wide.matches && e.pointerType !== 'touch') open(a); });
-      // Chuột đang nằm sẵn trên mục khi trang mới tải xong: chỉ cần nhích là mở
+      // Chuột nằm sẵn trên mục khi trang mới tải xong: chỉ cần nhích là mở
       a.addEventListener('pointermove', function (e) { if (wide.matches && e.pointerType !== 'touch' && openLink !== a) open(a); });
       // Chạm trên màn cảm ứng rộng: đi thẳng tới trang, không mở khung
       a.addEventListener('pointerdown', function (e) { touch = e.pointerType === 'touch'; });
       a.addEventListener('focus', function () { if (wide.matches && !quiet && !touch) open(a); quiet = false; touch = false; });
       // Bấm sang trang khác: đóng ngay để khung không lọt vào hiệu ứng chuyển trang
-      a.addEventListener('click', function () { close(true); placePill(null); });
+      a.addEventListener('click', function () { close(true); });
       a.addEventListener('keydown', function (e) {
         if (e.key === 'ArrowDown' && openLink === a) {
           e.preventDefault();
@@ -223,19 +216,23 @@
         }
       });
     });
-    [nav, panel].forEach(function (el) {
-      el.addEventListener('pointerleave', function (e) { if (e.pointerType !== 'touch') close(); });
-      el.addEventListener('pointerenter', function () { clearTimeout(closeT); });
+    // Rời khỏi header, hoặc rê sang logo / nút ngôn ngữ / giỏ: đóng sau một nhịp ngắn
+    header.addEventListener('pointerleave', function (e) { if (e.pointerType !== 'touch') close(); });
+    Array.prototype.forEach.call(header.querySelectorAll('.logo, .header__tools'), function (el) {
+      el.addEventListener('pointerenter', function () { if (openKey) close(); });
+    });
+    panel.addEventListener('pointerenter', function () { clearTimeout(closeT); });
+    nav.addEventListener('pointerleave', function (e) {
+      if (e.pointerType === 'touch') return;
+      if (openLink) placePill(openLink);   // viên nền về lại mục đang mở
     });
     panel.addEventListener('keydown', function (e) {
-      var items = Array.prototype.slice.call(panel.querySelectorAll('.navpanel__item'));
+      if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+      var items = Array.prototype.slice.call(panel.querySelectorAll('a'));
       var i = items.indexOf(document.activeElement);
-      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-        e.preventDefault();
-        var k = e.key === 'ArrowDown' ? 1 : -1;
-        if (i + k < 0 && openLink) { openLink.focus(); return; }
-        items[Math.min(items.length - 1, i + k)].focus();
-      }
+      e.preventDefault();
+      if (e.key === 'ArrowUp' && i <= 0 && openLink) { openLink.focus(); return; }
+      items[Math.max(0, Math.min(items.length - 1, i + (e.key === 'ArrowDown' ? 1 : -1)))].focus();
     });
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && openKey) {
@@ -247,22 +244,23 @@
     header.addEventListener('focusout', function () {
       setTimeout(function () {
         var el = document.activeElement;
-        if (!nav.contains(el) && !panel.contains(el)) { close(true); if (!nav.matches(':hover')) placePill(null); }
+        if (!nav.contains(el) && !panel.contains(el)) close(true);
       }, 0);
     });
     panel.addEventListener('click', function (e) {
       var a = e.target.closest('a');
       if (!a) return;
-      close(true); placePill(null);
+      close(true);
       // Bấm lại đúng mục đang mở (cùng trang, cùng #): trình duyệt không báo hashchange, tự báo để bộ lọc chạy lại
       var u = new URL(a.href, location.href);
       if (u.pathname === location.pathname && u.hash && u.hash === location.hash) setTimeout(function () { window.dispatchEvent(new HashChangeEvent('hashchange')); }, 0);
     });
     // Rời trang hoặc quay lại bằng nút Back: luôn bắt đầu ở trạng thái đóng
-    ['pageswap', 'pagehide'].forEach(function (ev) { window.addEventListener(ev, function () { close(true); placePill(null); }); });
-    window.addEventListener('pageshow', function (e) { if (e.persisted) { close(true); placePill(null); } });
+    ['pageswap', 'pagehide'].forEach(function (ev) { window.addEventListener(ev, function () { close(true); }); });
+    window.addEventListener('pageshow', function (e) { if (e.persisted) close(true); });
     wide.addEventListener('change', function () { close(true); });
-    window.addEventListener('scroll', function () { if (openKey && !panel.matches(':hover') && !nav.matches(':hover')) close(true); }, { passive: true });
+    // Cuộn trang khi không rê chuột và không dùng bàn phím trong menu: đóng khung
+    window.addEventListener('scroll', function () { if (openKey && !header.matches(':hover') && !header.contains(document.activeElement)) close(true); }, { passive: true });
   })();
 
   /* ---------- Hero: 3 cảnh, thanh tiến trình, giai đoạn trái cà phê ---------- */

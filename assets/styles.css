@@ -144,7 +144,7 @@ html[lang="en"] body [lang="vi"] { display: none; }
   background: var(--blossom);
   transition: box-shadow .3s;
 }
-.site-header.is-scrolled { box-shadow: 0 1px 0 var(--line-soft); }
+.site-header.is-scrolled { box-shadow: 0 1px 0 rgba(19, 48, 79, .08); }
 .header__inner { display: flex; align-items: center; gap: 32px; height: 72px; }
 .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
 .logo__mark {
@@ -1313,61 +1313,83 @@ html.pt-leave body > :not(.site-header):not(script) { opacity: 0; transform: tra
 .js .rv-img:not(.is-in) > .ph { scale: 1.06; }
 
 /* ================= Menu thả xuống (màn rộng) =================
-   Viên nền mờ trượt theo mục đang rê; một khung menu duy nhất trượt và co giãn sang mục mới. */
+   Khung gắn liền dưới thanh menu, cùng nền giấy, nội dung bám lưới trang.
+   Viên nền mờ trượt theo mục đang rê; khung đổi nội dung và co giãn chiều cao. */
 .nav__pill, .navpanel, .nav__chev { display: none; }
 @media (min-width: 1181px) {
   .nav { position: relative; gap: 2px; align-items: center; }
-  .nav a { position: relative; z-index: 1; display: inline-flex; align-items: center; padding: 7px 12px; border-radius: 999px; }
+  .nav a { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 5px; padding: 7px 12px; border-radius: 999px; }
   .nav a:hover { text-decoration: none; }
-  .nav a[aria-current="page"]:hover { text-decoration: underline; text-decoration-color: var(--cherry); }
-  .nav__chev { display: block; width: 12px; height: 12px; margin-left: 4px; transition: rotate .35s cubic-bezier(.22, 1, .36, 1); }
-  .nav__chev path { stroke-width: 1.6; }
-  .nav a[aria-expanded="true"] .nav__chev { rotate: 180deg; }
+  .nav a[aria-current="page"], .nav a[aria-current="page"]:hover { text-decoration: underline; text-decoration-color: var(--cherry); text-decoration-thickness: 1.5px; text-underline-offset: 6px; }
+  .nav__chev { display: block; width: 10px; height: 10px; opacity: .55; transition: rotate .4s cubic-bezier(.22, 1, .36, 1), opacity .3s ease; }
+  .nav__chev path { stroke-width: 1.4; }
+  .nav a[aria-expanded="true"] .nav__chev { rotate: 180deg; opacity: 1; }
   .nav__pill {
     display: block; position: absolute; z-index: 0; left: 0; top: 50%; height: 34px; width: var(--w, 0px);
-    translate: var(--x, 0px) -50%; border-radius: 999px; background: rgba(19, 48, 79, .07);
+    translate: var(--x, 0px) -50%; border-radius: 999px; background: rgba(19, 48, 79, .065);
     opacity: 0; pointer-events: none;
-    transition: translate .4s cubic-bezier(.22, 1, .36, 1), width .4s cubic-bezier(.22, 1, .36, 1), opacity .25s ease;
+    transition: translate .45s cubic-bezier(.22, 1, .36, 1), width .45s cubic-bezier(.22, 1, .36, 1), opacity .25s ease;
   }
   .nav__pill.is-on { opacity: 1; }
 
-  .navpanel { display: block; position: absolute; left: 0; right: 0; top: 100%; height: 0; pointer-events: none; }
-  .navpanel__box {
-    position: absolute; top: 6px; left: 0; translate: var(--px, 0px) 0;
-    width: calc(var(--pw, 0px) + 2px); height: calc(var(--ph, 0px) + 2px); overflow: hidden;
-    background: var(--blossom); border: 1px solid var(--line-soft); border-radius: 16px;
-    box-shadow: 0 18px 40px rgba(19, 48, 79, .12);
-    opacity: 0; transform: translateY(8px) scale(.985); transform-origin: 0 0;
-    transition: opacity .22s ease, transform .35s cubic-bezier(.22, 1, .36, 1),
-      translate .45s cubic-bezier(.22, 1, .36, 1), width .45s cubic-bezier(.22, 1, .36, 1), height .45s cubic-bezier(.22, 1, .36, 1);
+  /* Đường kẻ dưới header: mảnh, cùng màu mực nên không hiện thành vạch trắng trên nền tối */
+  .site-header.is-scrolled, .site-header.has-panel { box-shadow: 0 1px 0 rgba(19, 48, 79, .08); }
+
+  .navpanel {
+    display: block; position: absolute; left: 0; right: 0; top: 100%; height: 0; overflow: hidden;
+    background: var(--blossom); pointer-events: none;
+    box-shadow: inset 0 1px 0 rgba(19, 48, 79, .08), 0 28px 40px -28px rgba(19, 48, 79, .22);
+    transition: height .45s cubic-bezier(.22, 1, .36, 1), box-shadow .3s ease;
   }
-  .navpanel.is-open { pointer-events: auto; }
-  .navpanel__bridge { position: absolute; display: none; }
-  .navpanel.is-open .navpanel__bridge { display: block; }
-  .navpanel.is-open .navpanel__box { opacity: 1; transform: none; }
-  .navpanel__in { display: flex; gap: 36px; width: max-content; padding: 20px 22px 18px; transition: opacity .25s ease .05s; }
-  .navpanel__in.is-swap { opacity: 0; transition: none; }
-  .navpanel__col { min-width: 220px; }
-  .navpanel__col ul { display: grid; gap: 2px; }
-  .navpanel__h { margin-bottom: 10px; font-size: 11px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  .navpanel.is-open { height: var(--ph, 0px); pointer-events: auto; }
+  .navpanel__in {
+    display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.5fr) minmax(0, .95fr); gap: clamp(28px, 4vw, 64px);
+    padding-top: 30px; padding-bottom: 34px; align-items: start;
+    transition: opacity .3s ease .06s, translate .45s cubic-bezier(.22, 1, .36, 1) .03s;
+  }
+  .navpanel__in.is-swap { opacity: 0; translate: 0 -6px; transition: none; }
+
+  .navpanel__title { font-family: var(--serif); font-weight: 400; font-size: 30px; line-height: 1.08; letter-spacing: -0.02em; }
+  .navpanel__lead { margin-top: 10px; max-width: 30ch; font-size: 14.5px; line-height: 1.55; color: var(--muted); }
+  .navpanel__all { display: inline-flex; align-items: center; gap: 8px; margin-top: 18px; font-size: 13.5px; font-weight: 600; color: var(--ink); text-decoration: none; }
+  .navpanel__all .navpanel__arr { width: 15px; height: 15px; transition: translate .5s cubic-bezier(.22, 1, .36, 1); }
+  .navpanel__all:hover .navpanel__arr { translate: 4px 0; }
+
+  .navpanel__list { border-top: 1px solid rgba(19, 48, 79, .12); }
+  .navpanel__list li { border-bottom: 1px solid rgba(19, 48, 79, .12); }
   .navpanel__item {
-    display: flex; align-items: flex-start; gap: 12px; margin: 0 -10px; padding: 8px 10px; border-radius: 10px;
-    color: var(--ink); text-decoration: none; transition: background-color .25s ease;
+    display: grid; grid-template-columns: 34px minmax(0, 1fr) auto 18px; align-items: baseline; gap: 12px;
+    padding: 11px 2px; color: var(--ink); text-decoration: none;
   }
-  .navpanel__item:hover, .navpanel__item:focus-visible { background: var(--mist); }
-  .navpanel__ico {
-    flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 9px;
-    border: 1px solid rgba(19, 48, 79, .16); color: var(--ink);
-    transition: background-color .3s ease, color .3s ease, border-color .3s ease;
+  .navpanel__num { font-size: 11px; font-weight: 600; letter-spacing: .1em; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .navpanel__label { font-family: var(--serif); font-weight: 400; font-size: 19px; line-height: 1.25; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: translate .5s cubic-bezier(.22, 1, .36, 1); }
+  .navpanel__meta { font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+  .navpanel__item .navpanel__arr { align-self: center; width: 15px; height: 15px; opacity: 0; translate: -6px 0; transition: opacity .3s ease, translate .5s cubic-bezier(.22, 1, .36, 1); }
+  .navpanel__item:hover .navpanel__label, .navpanel__item:focus-visible .navpanel__label { translate: 4px 0; }
+  .navpanel__item:hover .navpanel__arr, .navpanel__item:focus-visible .navpanel__arr { opacity: 1; translate: 0 0; }
+  .navpanel__item:hover .navpanel__num { color: var(--cherry); }
+  .navpanel__item:focus-visible { outline-offset: -2px; border-radius: 6px; }
+
+  /* Ô nổi bật: nền mực, đường đồng mức của đất Rừng Lạnh, như mặt sau bao bì */
+  .navpanel__feat {
+    position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; min-height: 196px;
+    padding: 20px 22px 18px; border-radius: 14px; background: var(--ink); color: var(--blossom); text-decoration: none;
   }
-  .navpanel__ico svg { width: 18px; height: 18px; }
-  .navpanel__ico svg * { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-  .navpanel__num { font-family: var(--serif); font-size: 14px; font-weight: 500; letter-spacing: 0; }
-  .navpanel__item:hover .navpanel__ico, .navpanel__item:focus-visible .navpanel__ico { background: var(--ink); border-color: var(--ink); color: var(--blossom); }
-  .navpanel__txt { display: grid; gap: 1px; padding-top: 1px; }
-  .navpanel__label { font-size: 14.5px; font-weight: 600; line-height: 1.3; white-space: nowrap; }
-  .navpanel__desc { font-size: 12.5px; line-height: 1.4; color: var(--muted); white-space: nowrap; transition: color .3s ease; }
-  .navpanel__item:hover .navpanel__desc { color: var(--ink); }
+  .navpanel__feat::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; background: var(--sky-300); opacity: .2;
+    -webkit-mask: url("img/contour.svg") 70% 40% / 260% auto no-repeat; mask: url("img/contour.svg") 70% 40% / 260% auto no-repeat;
+    transition: scale 1.2s cubic-bezier(.22, 1, .36, 1);
+  }
+  .navpanel__feat:hover::before { scale: 1.06; }
+  .navpanel__kicker { font-size: 11px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--sky-200); }
+  .navpanel__ftitle { margin-top: 10px; font-family: var(--serif); font-weight: 400; font-size: 22px; line-height: 1.2; letter-spacing: -0.01em; max-width: 16ch; }
+  .navpanel__cta { margin-top: auto; padding-top: 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 13.5px; font-weight: 600; }
+  .navpanel__go { display: grid; place-items: center; width: 40px; height: 28px; border-radius: 999px; background: rgba(251, 250, 246, .14); transition: background-color .35s ease, color .35s ease; }
+  .navpanel__go .navpanel__arr { width: 15px; height: 15px; transition: translate .5s cubic-bezier(.22, 1, .36, 1); }
+  .navpanel__feat:hover .navpanel__go { background: var(--blossom); color: var(--ink); }
+  .navpanel__feat:hover .navpanel__go .navpanel__arr { translate: 2px 0; }
+  .navpanel__feat:focus-visible { outline-color: var(--sky-deep); }
+  .navpanel__arr path { stroke-width: 1.5; }
 }
 
 /* ================= Vùng bấm và link chưa có đích ================= */
