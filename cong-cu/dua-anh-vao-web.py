@@ -1,0 +1,578 @@
+#!/usr/bin/env python3
+"""Đưa ảnh mới vào trang web Ông Cao Coffee.
+
+Cách dùng (chạy ở thư mục dự án):
+    python3 cong-cu/dua-anh-vao-web.py            # xử lý mọi ảnh trong anh-moi/
+    python3 cong-cu/dua-anh-vao-web.py --xoa A1   # gỡ ảnh A1 khỏi trang, trả lại khối ảnh chờ
+    python3 cong-cu/dua-anh-vao-web.py --kiem-tra # chỉ in tình trạng, không đổi gì
+
+Quy tắc tên file trong anh-moi/:
+    A1.jpg, A1-ban-chon.jpg   ảnh cho A1 (phần sau mã đặt gì cũng được)
+    A1-m.jpg                  bản riêng cho điện thoại (không có thì tự cắt từ ảnh chính)
+    A2-ai.png                 ảnh tạo bằng AI: trang tự ghi "Ảnh minh hoạ"
+    E1-N.png                  ảnh sản phẩm tách nền (giữ nền trong suốt)
+
+Lệnh này:
+    1. đọc yêu cầu từng ảnh trong quan-ly-anh.xlsx (sheet Danh sách),
+    2. cắt và thu ảnh về đúng kích thước, nén WebP trong giới hạn dung lượng,
+    3. tự cắt các ảnh nhỏ (nhóm G) từ ảnh gốc của chúng,
+    4. chèn ảnh vào mọi chỗ có data-asset="<mã>" trong 7 trang HTML,
+    5. ghi trạng thái, tên file, dung lượng vào quan-ly-anh.xlsx,
+    6. chuyển ảnh gốc sang anh-moi/da-xu-ly/.
+"""
+import argparse, datetime, hashlib, html, json, os, re, shutil, sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+INBOX = os.path.join(ROOT, 'anh-moi')
+DONE = os.path.join(INBOX, 'da-xu-ly')
+IMG_DIR = os.path.join(ROOT, 'assets', 'img')
+MANIFEST = os.path.join(IMG_DIR, 'anh.json')
+MANIFEST_JS = os.path.join(IMG_DIR, 'anh.js')
+XLSX = os.path.join(ROOT, 'quan-ly-anh.xlsx')
+PAGES = ['index.html', 'lich-su.html', 've-ong-cao.html', 'san-pham.html', 'van-hoa.html', 'mot-nam.html', 'nhat-ky.html']
+IMAGE_EXT = {'.jpg', '.jpeg', '.png', '.webp', '.tif', '.tiff'}
+VIDEO_EXT = {'.mp4', '.mov', '.webm', '.m4v'}
+MOBILE_MAX = 760  # khớp với điểm ngắt điện thoại của trang
+PENDING = os.path.join(INBOX, '.cho-ghi-excel.json')  # nhật ký chờ ghi khi Excel đang mở
+
+try:
+    from PIL import Image, ImageOps
+    from openpyxl import load_workbook
+except ImportError:
+    sys.exit('Thiếu thư viện. Chạy một lần:\n  python3 -m pip install --user pillow openpyxl')
+
+
+def say(*a):
+    print(*a, flush=True)
+
+
+LOG = []  # việc đã làm trong lần chạy này, ghi vào sheet Nhật ký
+
+
+def now():
+    return datetime.datetime.now().strftime('%Y-%m-%d %H:%M')
+
+
+def log(id_, action, src='', entry=None, warn=''):
+    e = entry or {}
+    LOG.append(dict(t=now(), id=id_, action=action, src=src, file=e.get('file', ''),
+                    size='%d×%d' % (e['w'], e['h']) if e.get('w') else '', kb=e.get('kb'),
+                    warn=warn or '; '.join(e.get('warn', []))))
+
+
+def skip(f, id_, why, dry):
+    # Chỉ báo trên màn hình: file vẫn nằm trong anh-moi/, ghi vào nhật ký sẽ lặp lại mỗi lần chạy
+    say('  ⚠ %s: %s' % (f, why))
+
+
+# ---------- Đọc yêu cầu từ Excel ----------
+def read_specs():
+    if not os.path.exists(XLSX):
+        sys.exit('Không thấy quan-ly-anh.xlsx ở thư mục dự án.')
+    wb = load_workbook(XLSX)
+    ws = wb['Danh sách']
+    head = {str(c.value).strip(): c.column for c in ws[4] if c.value}
+    specs = {}
+    for row in ws.iter_rows(min_row=5):
+        id_ = row[head['ID'] - 1].value
+        if not id_:
+            continue
+        get = lambda name: row[head[name] - 1].value or ''
+        size = str(get('Kích thước xuất'))
+        m = re.match(r'(\d+)×(\d+)', size)
+        h_only = re.match(r'cao (\d+)px', size)
+        mob = re.match(r'(\d+)×(\d+)', str(get('Bản điện thoại')))
+        src_txt = '%s %s %s' % (get('Nguồn (theo md)'), get('Ghi chú'), get('Bố cục, vùng chữ'))
+        ref = re.search(r'(?:Cắt từ|Dùng lại ảnh có sẵn:|dùng chung|Dùng) ([A-G]\d+(?:-[TNL])?)', src_txt)
+        ref = ref.group(1) if ref else None
+        if ref == 'E1' and str(id_).startswith('G'):
+            ref = 'E1-N'
+        specs[str(id_)] = dict(
+            id=str(id_), group=str(get('Nhóm')), w=int(m.group(1)) if m else None, h=int(m.group(2)) if m else
+            (int(h_only.group(1)) if h_only else None), height_only=bool(h_only),
+            mw=int(mob.group(1)) if mob else None, mh=int(mob.group(2)) if mob else None,
+            fname=str(get('Tên file gợi ý')) or '%s.webp' % str(id_).lower(),
+            fname_m=str(get('Tên file bản ĐT')), kb=float(get('Giới hạn (KB)') or 180),
+            alt=str(get('Nội dung')), ref=ref, row=row[0].row, kind=str(get('Loại')))
+    return wb, ws, head, specs
+
+
+# ---------- Xử lý ảnh ----------
+def fit(im, w, h):
+    """Cắt phủ kín khung w×h từ giữa ảnh; không phóng to ảnh nhỏ hơn khung."""
+    sw, sh = im.size
+    scale = max(w / sw, h / sh)
+    if scale > 1:  # ảnh nhỏ hơn yêu cầu: giữ tỉ lệ khung, lấy cỡ lớn nhất có thể
+        k = min(sw / w, sh / h)
+        w, h = int(w * k), int(h * k)
+        scale = max(w / sw, h / sh)
+    im = im.resize((max(1, round(sw * scale)), max(1, round(sh * scale))), Image.LANCZOS)
+    x, y = (im.width - w) // 2, (im.height - h) // 2
+    return im.crop((x, y, x + w, y + h))
+
+
+def contain(im, w, h):
+    """Đặt trọn ảnh (nền trong suốt) vào khung w×h."""
+    im = im.copy()
+    im.thumbnail((w, h), Image.LANCZOS)
+    out = Image.new('RGBA', (w, h), (0, 0, 0, 0))
+    out.paste(im, ((w - im.width) // 2, (h - im.height) // 2), im if im.mode == 'RGBA' else None)
+    return out
+
+
+def save_webp(im, path, kb):
+    """Nén WebP chất lượng 80, hạ dần tới 55 nếu vượt giới hạn dung lượng."""
+    if im.mode not in ('RGB', 'RGBA'):
+        im = im.convert('RGBA' if 'A' in im.getbands() else 'RGB')
+    for q in (80, 75, 70, 65, 60, 55):
+        im.save(path, 'WEBP', quality=q, method=6)
+        size = os.path.getsize(path) / 1024
+        if size <= kb:
+            break
+    return round(size), q
+
+
+def open_image(path, keep_alpha):
+    im = Image.open(path)
+    im = ImageOps.exif_transpose(im)
+    if keep_alpha and ('A' in im.getbands() or im.mode == 'P'):
+        return im.convert('RGBA')
+    return im.convert('RGB')
+
+
+def digest(path):
+    return hashlib.sha1(open(path, 'rb').read()).hexdigest()[:8]
+
+
+def parse_name(fn):
+    base, ext = os.path.splitext(fn)
+    m = re.match(r'(?i)^(e\d-[tnl]|d\d-\d|[a-gv]\d{1,2})(?=$|[-_ .])(.*)$', base)
+    if not m:
+        return None
+    id_ = m.group(1).upper()
+    rest = m.group(2).lower()
+    tags = set(re.split(r'[-_ .]+', rest)) - {''}
+    return id_, 'm' in tags, 'ai' in tags, ext.lower()
+
+
+def process_inbox(specs, manifest, dry):
+    os.makedirs(DONE, exist_ok=True)
+    files = sorted(f for f in os.listdir(INBOX) if os.path.isfile(os.path.join(INBOX, f)) and not f.startswith('.'))
+    if not files:
+        say('anh-moi/ đang trống.')
+    jobs, mobiles = {}, {}
+    for f in files:
+        p = parse_name(f)
+        if not p:
+            skip(f, '', 'tên file không bắt đầu bằng mã ảnh (ví dụ A1, B3, D2-1, E1-N). Bỏ qua.', dry)
+            continue
+        id_, is_m, is_ai, ext = p
+        if ext in VIDEO_EXT:
+            skip(f, id_, 'video chưa tự đưa vào được, để nguyên trong anh-moi/.', dry)
+            continue
+        if ext not in IMAGE_EXT:
+            skip(f, id_, 'định dạng %s chưa hỗ trợ (dùng JPG, PNG, WebP, TIFF). Bỏ qua.' % ext, dry)
+            continue
+        if id_ not in specs:
+            skip(f, id_, 'mã %s không có trong quan-ly-anh.xlsx. Bỏ qua.' % id_, dry)
+            continue
+        (mobiles if is_m else jobs)[id_] = (f, is_ai)
+    for id_ in mobiles:
+        if id_ not in jobs and id_ not in manifest:
+            skip(mobiles[id_][0], id_, 'có bản điện thoại nhưng chưa có ảnh chính. Bỏ qua.', dry)
+    done = []
+    for id_, (f, is_ai) in jobs.items():
+        sp = specs[id_]
+        src = os.path.join(INBOX, f)
+        alpha = sp['height_only'] or id_.endswith('-N')
+        im = open_image(src, alpha)
+        if sp['height_only']:
+            h = min(sp['h'], im.height)
+            out = im.resize((round(im.width * h / im.height), h), Image.LANCZOS)
+        elif sp['w']:
+            out = fit(im, sp['w'], sp['h'])
+        else:
+            out = im
+        warn = []
+        if out.size != (sp['w'] or out.width, sp['h'] or out.height) and not sp['height_only']:
+            warn.append('Ảnh nhỏ hơn yêu cầu %d×%d' % (sp['w'], sp['h']))
+            say('  ⚠ %s: ảnh nhỏ hơn yêu cầu %d×%d, chỉ ra được %d×%d.' % (f, sp['w'], sp['h'], *out.size))
+        if sp['height_only'] and im.height < sp['h']:
+            warn.append('Ảnh thấp hơn yêu cầu %dpx' % sp['h'])
+        if is_ai:
+            warn.append('Ảnh AI: trang ghi "Ảnh minh hoạ"')
+        action = 'Thay ảnh' if id_ in manifest else 'Thêm ảnh'
+        entry = dict(file=sp['fname'], w=out.width, h=out.height, ai=is_ai, src=f, at=now(), warn=warn)
+        if not dry:
+            path = os.path.join(IMG_DIR, sp['fname'])
+            entry['kb'], q = save_webp(out, path, sp['kb'])
+            entry['v'] = digest(path)
+            if entry['kb'] > sp['kb']:
+                warn.append('%dKB, vượt giới hạn %dKB' % (entry['kb'], sp['kb']))
+                say('  ⚠ %s: %dKB, vẫn vượt giới hạn %dKB dù đã nén tới chất lượng %d.' % (f, entry['kb'], sp['kb'], q))
+        # Bản điện thoại
+        if sp['mw']:
+            mf = mobiles.get(id_)
+            mim = open_image(os.path.join(INBOX, mf[0]), alpha) if mf else im
+            mout = fit(mim, sp['mw'], sp['mh'])
+            mname = sp['fname_m'] or sp['fname'].replace('.webp', '-m.webp')
+            entry.update(m=mname, mw=mout.width, mh=mout.height, m_src=mf[0] if mf else '(tự cắt)')
+            if not mf:
+                warn.append('Bản điện thoại tự cắt từ giữa ảnh, nên xem lại')
+            if not dry:
+                mpath = os.path.join(IMG_DIR, mname)
+                entry['mkb'], _ = save_webp(mout, mpath, sp['kb'])
+                entry['mv'] = digest(mpath)
+        manifest[id_] = entry
+        done.append(id_)
+        if not dry:
+            log(id_, action, src=f + (' + ' + mobiles[id_][0] if id_ in mobiles else ''), entry=entry)
+        say('  ✓ %s → assets/img/%s (%d×%d%s%s)' % (f, sp['fname'], out.width, out.height,
+            ', %dKB' % entry['kb'] if 'kb' in entry else '', ', có bản điện thoại' if sp['mw'] else ''))
+        if not dry:
+            for name in [f] + ([mobiles[id_][0]] if id_ in mobiles else []):
+                dst = os.path.join(DONE, name)
+                if os.path.exists(dst):
+                    b, e = os.path.splitext(name)
+                    dst = os.path.join(DONE, '%s-%s%s' % (b, datetime.datetime.now().strftime('%Y%m%d-%H%M%S'), e))
+                shutil.move(os.path.join(INBOX, name), dst)
+    # Bản điện thoại gửi riêng cho ảnh đã có từ trước
+    for id_, (f, _) in mobiles.items():
+        if id_ in jobs or id_ not in manifest or not specs[id_]['mw']:
+            continue
+        sp = specs[id_]
+        mout = fit(open_image(os.path.join(INBOX, f), False), sp['mw'], sp['mh'])
+        mname = sp['fname_m'] or sp['fname'].replace('.webp', '-m.webp')
+        if not dry:
+            mpath = os.path.join(IMG_DIR, mname)
+            kb, _ = save_webp(mout, mpath, sp['kb'])
+            e = manifest[id_]
+            e.update(m=mname, mw=mout.width, mh=mout.height, mkb=kb, mv=digest(mpath), m_src=f, at=now())
+            e['warn'] = [w for w in e.get('warn', []) if not w.startswith('Bản điện thoại tự cắt')]
+            log(id_, 'Thay bản điện thoại', src=f, entry=e)
+            shutil.move(os.path.join(INBOX, f), os.path.join(DONE, f))
+        say('  ✓ %s → bản điện thoại của %s' % (f, id_))
+        done.append(id_)
+    return done
+
+
+def derive_crops(specs, manifest, dry):
+    """Nhóm G: cắt ảnh nhỏ từ ảnh gốc khi ảnh gốc mới hơn (hoặc chưa có ảnh nhỏ)."""
+    made = []
+    for id_, sp in specs.items():
+        if sp['group'] != 'G' or not sp['ref'] or sp['ref'] not in manifest or not sp['w']:
+            continue
+        mine, src = manifest.get(id_), manifest[sp['ref']]
+        if mine and not mine.get('from'):
+            continue  # đã có ảnh nhỏ cắt tay, giữ nguyên
+        if mine and mine.get('from_v') == src.get('v'):
+            continue
+        src_path = os.path.join(IMG_DIR, src['file'])
+        if dry and not os.path.exists(src_path):
+            say('  ✓ %s: sẽ cắt từ %s (%d×%d)' % (id_, sp['ref'], sp['w'], sp['h']))
+            continue  # chế độ kiểm tra: ảnh gốc chưa được ghi ra
+        im = open_image(src_path, True)
+        out = contain(im, sp['w'], sp['h']) if im.mode == 'RGBA' else fit(im, sp['w'], sp['h'])
+        entry = dict(file=sp['fname'], w=out.width, h=out.height, ai=src.get('ai', False),
+                     **{'from': sp['ref'], 'from_v': src.get('v')}, at=now(),
+                     warn=['Tự cắt từ %s, nên xem lại chỗ cắt' % sp['ref']])
+        if not dry:
+            path = os.path.join(IMG_DIR, sp['fname'])
+            entry['kb'], _ = save_webp(out, path, sp['kb'])
+            entry['v'] = digest(path)
+        manifest[id_] = entry
+        made.append(id_)
+        if not dry:
+            log(id_, 'Tự cắt từ %s' % sp['ref'], src=src.get('src', ''), entry=entry)
+        say('  ✓ %s: cắt từ %s → assets/img/%s (%d×%d)' % (id_, sp['ref'], sp['fname'], out.width, out.height))
+    return made
+
+
+def resolve(id_, specs, manifest):
+    """Ảnh cho một chỗ đặt: ảnh của chính nó, hoặc ảnh được ghi 'dùng lại' trong Excel."""
+    if id_ in manifest:
+        return manifest[id_], None
+    ref = specs.get(id_, {}).get('ref')
+    if ref and ref in manifest and specs[id_]['group'] != 'G':
+        return manifest[ref], ref
+    return None, None
+
+
+# ---------- Chèn vào HTML ----------
+OPEN_TAG = re.compile(r'<(div|span)\b([^>]*\bdata-asset="([^"]+)"[^>]*)>')
+INJECTED = re.compile(r'\s*(?:<picture class="ph__img"[^>]*>.*?</picture>|<img class="ph__img"[^>]*>)(?:<span class="ph__ai"[^>]*>.*?</span>)?', re.S)
+
+
+def img_markup(entry, alt, eager, slot_id):
+    src = 'assets/img/%s?v=%s' % (entry['file'], entry.get('v', '0'))
+    load = ' fetchpriority="high"' if eager else ' loading="lazy"'
+    img = '<img%s src="%s" alt="%s" width="%d" height="%d"%s decoding="async">' % (
+        '' if entry.get('m') else ' class="ph__img" data-anh="%s"' % slot_id, src, html.escape(alt, quote=True),
+        entry['w'], entry['h'], load)
+    if entry.get('m'):
+        msrc = 'assets/img/%s?v=%s' % (entry['m'], entry.get('mv', '0'))
+        img = '<picture class="ph__img" data-anh="%s"><source media="(max-width: %dpx)" srcset="%s" width="%d" height="%d">%s</picture>' % (
+            slot_id, MOBILE_MAX, msrc, entry['mw'], entry['mh'], img)
+    if entry.get('ai'):
+        img += '<span class="ph__ai" lang="vi">Ảnh minh hoạ</span>'
+    return img
+
+
+def clean_alt(t):
+    return re.sub(r'\s+—\s+ảnh .*$', '', t).strip()
+
+
+def slot_alt(inner, fallback):
+    """Mô tả ảnh: lấy chú thích tiếng Việt của khối ảnh chờ (đúng ngữ cảnh từng trang), không có thì lấy cột Nội dung."""
+    nxt = inner.find('data-asset=')
+    m = re.search(r'class="ph__label[^"]*"><span lang="vi">([^<]+)</span>', inner[:nxt if nxt > 0 else 500][:500])
+    if m:
+        t = re.sub(r'^(Ảnh nền tạm|Ảnh tạm|Ảnh hoặc video tạm):\s*', '', html.unescape(m.group(1))).strip()
+        if t and t.lower() not in ('ảnh', 'ảnh bài viết'):
+            return t[0].upper() + t[1:]
+    return fallback
+
+
+def set_class(attrs, name, on):
+    m = re.search(r'class="([^"]*)"', attrs)
+    cls = [c for c in m.group(1).split() if c != name] + ([name] if on else [])
+    return attrs[:m.start()] + 'class="%s"' % ' '.join(cls) + attrs[m.end():]
+
+
+def render_pages(specs, manifest, dry):
+    placed = {}
+    for page in PAGES:
+        path = os.path.join(ROOT, page)
+        s = open(path, encoding='utf-8').read()
+        out, pos = [], 0
+        for m in OPEN_TAG.finditer(s):
+            if m.start() < pos:
+                continue
+            attrs, slot = m.group(2), m.group(3)
+            out.append(s[pos:m.start()])
+            rest = s[m.end():]
+            inj = INJECTED.match(rest)
+            skip = inj.end() if inj else 0
+            entry, via = resolve(slot, specs, manifest)
+            attrs = set_class(attrs, 'has-img', bool(entry))
+            attrs = set_class(attrs, 'is-ai', bool(entry and entry.get('ai')))
+            out.append('<%s%s>' % (m.group(1), attrs))
+            if entry:
+                hidden = 'aria-hidden="true"' in attrs
+                sp = specs.get(slot, {})
+                if sp.get('group') == 'G' and sp.get('ref') in specs:
+                    alt = clean_alt(specs[sp['ref']]['alt'])  # ảnh nhỏ: mô tả theo ảnh gốc
+                else:
+                    alt = slot_alt(rest[skip:], clean_alt(sp.get('alt', '')))
+                alt = '' if hidden else alt
+                out.append(img_markup(entry, alt, 'data-asset-eager' in attrs, slot))
+                placed.setdefault(slot, []).append(page)
+            pos = m.end() + skip
+        out.append(s[pos:])
+        new = ''.join(out)
+        if new != s and not dry:
+            open(path, 'w', encoding='utf-8').write(new)
+    return placed
+
+
+def write_manifest(specs, manifest, dry):
+    if dry:
+        return
+    with open(MANIFEST, 'w', encoding='utf-8') as fh:
+        json.dump(manifest, fh, ensure_ascii=False, indent=1, sort_keys=True)
+    # Bản cho JavaScript (ảnh in theo giai đoạn ở trang chủ do JS vẽ)
+    pub = {}
+    for id_ in specs:
+        entry, _ = resolve(id_, specs, manifest)
+        if entry:
+            pub[id_] = dict(src='assets/img/%s?v=%s' % (entry['file'], entry.get('v', '0')), w=entry['w'],
+                            h=entry['h'], alt=specs[id_]['alt'], ai=bool(entry.get('ai')))
+    body = json.dumps(pub, ensure_ascii=False, separators=(',', ':'), sort_keys=True)
+    with open(MANIFEST_JS, 'w', encoding='utf-8') as fh:
+        fh.write('/* Tự sinh bởi cong-cu/dua-anh-vao-web.py. Không sửa tay. */\nwindow.ANH = %s;\n' % body)
+    v = hashlib.sha1(body.encode()).hexdigest()[:8]
+    p = os.path.join(ROOT, 'index.html')
+    s = open(p, encoding='utf-8').read()
+    s2 = re.sub(r'assets/img/anh\.js\?v=[\w]+', 'assets/img/anh.js?v=' + v, s)
+    if s2 != s:
+        open(p, 'w', encoding='utf-8').write(s2)
+
+
+AUTO_COLS = [  # cột lệnh tự ghi, thêm vào cuối sheet Danh sách nếu chưa có
+    ('Kích thước thực tế', 14), ('Bản ĐT thực tế', 14), ('File gốc', 30), ('Cảnh báo', 34), ('Cập nhật lúc', 16)]
+LOG_HEAD = [('Thời gian', 16), ('Mã', 8), ('Việc', 20), ('File gốc', 32), ('File trên web', 40),
+            ('Kích thước', 12), ('Dung lượng (KB)', 12), ('Cảnh báo', 50)]
+
+
+def ensure_columns(ws, head):
+    from copy import copy
+    from openpyxl.comments import Comment
+    from openpyxl.styles import PatternFill
+    from openpyxl.utils import get_column_letter
+    tpl = ws.cell(row=4, column=head['Kích thước xuất'])
+    added = False
+    for name, width in AUTO_COLS:
+        if name in head:
+            continue
+        c = ws.cell(row=4, column=ws.max_column + 1, value=name)
+        c.font, c.border, c.alignment = copy(tpl.font), copy(tpl.border), copy(tpl.alignment)
+        c.fill = PatternFill('solid', fgColor='1A4880')
+        c.comment = Comment('Lệnh đưa ảnh (cong-cu/dua-anh-vao-web.py) tự ghi cột này. Không cần điền.', 'Ông Cao')
+        ws.column_dimensions[get_column_letter(c.column)].width = width
+        head[name] = c.column
+        added = True
+    if added:
+        last = max(head.values())
+        ws.auto_filter.ref = 'A4:%s%d' % (get_column_letter(last), ws.max_row)
+    return head
+
+
+def log_sheet(wb):
+    from openpyxl.styles import Alignment, Font, PatternFill
+    from openpyxl.utils import get_column_letter
+    if 'Nhật ký' in wb.sheetnames:
+        return wb['Nhật ký']
+    ws = wb.create_sheet('Nhật ký')
+    ws['A1'] = 'Nhật ký đưa ảnh lên web'
+    ws['A1'].font = Font(name='Arial', size=16, bold=True, color='13304F')
+    ws['A2'] = 'Mỗi lần chạy lệnh đưa ảnh, mỗi việc ghi thêm một dòng (mới nhất ở cuối). Lệnh tự ghi, không cần điền.'
+    ws['A2'].font = Font(name='Arial', size=10, italic=True, color='5B6B7C')
+    for i, (name, width) in enumerate(LOG_HEAD, 1):
+        c = ws.cell(row=4, column=i, value=name)
+        c.font = Font(name='Arial', size=10, bold=True, color='FFFFFF')
+        c.fill = PatternFill('solid', fgColor='13304F')
+        c.alignment = Alignment(vertical='center', wrap_text=True)
+        ws.column_dimensions[get_column_letter(i)].width = width
+    ws.freeze_panes = 'A5'
+    ws.sheet_view.showGridLines = False
+    ws.sheet_properties.tabColor = '13304F'
+    return ws
+
+
+def queue_log():
+    """Excel đang mở: giữ nhật ký lại, lần chạy sau ghi bù."""
+    if not LOG:
+        return
+    old = json.load(open(PENDING, encoding='utf-8')) if os.path.exists(PENDING) else []
+    with open(PENDING, 'w', encoding='utf-8') as fh:
+        json.dump(old + LOG, fh, ensure_ascii=False, indent=1)
+
+
+def update_excel(wb, ws, head, specs, manifest, placed, dry):
+    from openpyxl.styles import Alignment, Font
+    if dry:
+        return
+    lock = os.path.join(ROOT, '~$' + os.path.basename(XLSX))
+    if os.path.exists(lock):
+        queue_log()
+        say('\n⚠ quan-ly-anh.xlsx đang mở trong Excel nên chưa ghi được. Trang web đã cập nhật xong. '
+            'Đóng Excel rồi chạy lại lệnh (không cần thêm ảnh), trạng thái và nhật ký sẽ được ghi bù.')
+        return
+    head = ensure_columns(ws, head)
+    col = lambda name: head[name]
+    cell_font, wrap = Font(name='Arial', size=10), Alignment(wrap_text=True, vertical='top')
+    def put(r, name, v):
+        c = ws.cell(row=r, column=col(name))
+        c.value = v
+        if name in dict(AUTO_COLS):
+            c.font, c.alignment = cell_font, wrap
+    for id_, sp in specs.items():
+        entry, via = resolve(id_, specs, manifest)
+        r = sp['row']
+        status = ws.cell(row=r, column=col('Trạng thái'))
+        if status.value == 'Bỏ':
+            continue
+        # Nhóm D do JavaScript vẽ ở trang chủ (đọc assets/img/anh.js), không nằm sẵn trong HTML
+        if entry and (id_ in placed or sp['group'] == 'D'):
+            status.value = 'Tạm dùng ảnh AI' if entry.get('ai') else 'Đã đưa lên trang'
+        elif entry:
+            status.value = 'Tạm dùng ảnh AI' if entry.get('ai') else 'Đã hậu kỳ'
+        elif status.value in ('Đã đưa lên trang', 'Tạm dùng ảnh AI', 'Đã hậu kỳ'):
+            status.value = 'Chưa bắt đầu'  # ảnh đã gỡ
+        if entry:
+            put(r, 'Tên file thực tế', entry['file'] + (' (dùng ảnh %s)' % via if via else ''))
+            put(r, 'Dung lượng thực tế (KB)', entry.get('kb'))
+            put(r, 'Kích thước thực tế', '%d×%d' % (entry['w'], entry['h']))
+            put(r, 'Bản ĐT thực tế', '%d×%d' % (entry['mw'], entry['mh']) if entry.get('m') else None)
+            put(r, 'File gốc', ('Dùng ảnh %s: ' % via if via else '') + (entry.get('src') or ('cắt từ ' + entry['from'] if entry.get('from') else '')))
+            put(r, 'Cảnh báo', '; '.join(entry.get('warn', [])) or None)
+            put(r, 'Cập nhật lúc', entry.get('at'))
+            d = ws.cell(row=r, column=col('Ngày nhận'))
+            if not d.value and entry.get('at'):
+                d.value = datetime.date.fromisoformat(entry['at'][:10])
+        elif ws.cell(row=r, column=col('Tên file thực tế')).value:
+            for name in ('Tên file thực tế', 'Dung lượng thực tế (KB)', 'Ngày nhận', 'Kích thước thực tế',
+                         'Bản ĐT thực tế', 'File gốc', 'Cảnh báo'):
+                put(r, name, None)
+            put(r, 'Cập nhật lúc', now())
+    # Nhật ký: phần chờ từ lần trước + lần này
+    pending = json.load(open(PENDING, encoding='utf-8')) if os.path.exists(PENDING) else []
+    lw = log_sheet(wb)
+    for e in pending + LOG:
+        r = lw.max_row + 1
+        for i, v in enumerate([e['t'], e['id'], e['action'], e['src'], e['file'], e['size'], e['kb'], e['warn']], 1):
+            c = lw.cell(row=r, column=i, value=v if v not in ('', None) else None)
+            c.font, c.alignment = cell_font, wrap
+    try:
+        from openpyxl.workbook.properties import CalcProperties
+        wb.calculation = CalcProperties(fullCalcOnLoad=True)
+        wb.save(XLSX)
+        if os.path.exists(PENDING):
+            os.remove(PENDING)
+        n = len(pending) + len(LOG)
+        say('\nĐã ghi trạng thái vào quan-ly-anh.xlsx%s.' % (', thêm %d dòng nhật ký' % n if n else ''))
+    except PermissionError:
+        queue_log()
+        say('\n⚠ Không ghi được quan-ly-anh.xlsx (file đang bị khoá). Đóng Excel rồi chạy lại lệnh để ghi bù.')
+
+
+def remove(ids, specs, manifest):
+    for id_ in ids:
+        id_ = id_.upper()
+        entry = manifest.pop(id_, None)
+        if not entry:
+            say('  %s: chưa có ảnh trên trang.' % id_)
+            continue
+        for key in ('file', 'm'):
+            if entry.get(key):
+                p = os.path.join(IMG_DIR, entry[key])
+                if os.path.exists(p):
+                    os.remove(p)
+        say('  ✓ Đã gỡ %s' % id_)
+        log(id_, 'Gỡ ảnh', src=entry.get('src', ''), entry=dict(entry, kb=None, warn=[]))
+        # Ảnh nhỏ tự cắt từ ảnh này cũng gỡ theo
+        for g, e in list(manifest.items()):
+            if e.get('from') == id_:
+                remove([g], specs, manifest)
+
+
+def main():
+    ap = argparse.ArgumentParser(description='Đưa ảnh từ anh-moi/ vào trang web.')
+    ap.add_argument('--xoa', nargs='+', metavar='MÃ', help='gỡ ảnh khỏi trang, ví dụ --xoa A1 B3')
+    ap.add_argument('--kiem-tra', action='store_true', help='chỉ in tình trạng, không đổi file nào')
+    a = ap.parse_args()
+    dry = a.kiem_tra
+    os.makedirs(INBOX, exist_ok=True)
+    wb, ws, head, specs = read_specs()
+    manifest = json.load(open(MANIFEST, encoding='utf-8')) if os.path.exists(MANIFEST) else {}
+    if a.xoa:
+        say('Gỡ ảnh:')
+        remove(a.xoa, specs, manifest)
+    else:
+        say('Ảnh mới trong anh-moi/:')
+        process_inbox(specs, manifest, dry)
+        derive_crops(specs, manifest, dry)
+    placed = render_pages(specs, manifest, dry)
+    write_manifest(specs, manifest, dry)
+    update_excel(wb, ws, head, specs, manifest, placed, dry)
+    slots = sum(len(v) for v in placed.values())
+    need = [i for i, sp in specs.items() if sp['kind'] == 'Ảnh' and not resolve(i, specs, manifest)[0]]
+    say('\nĐang có ảnh: %d mã, hiện ở %d chỗ trên trang. Còn thiếu %d ảnh.' % (len(placed), slots, len(need)))
+    if dry:
+        say('(Chế độ kiểm tra: chưa đổi file nào.)')
+    else:
+        say('Xem thử: python3 -m http.server 8123 --bind 127.0.0.1  rồi mở http://localhost:8123')
+
+
+if __name__ == '__main__':
+    main()

@@ -78,7 +78,7 @@
    1. LỊCH SỬ
    ===================================================================== */
 .phero--history { background: var(--sky); padding-bottom: 0; }
-.hist-cover { position: relative; margin: clamp(48px, 7svh, 80px) auto 0; max-width: 1040px; border-radius: 22px 22px 0 0; overflow: hidden; }
+.hist-cover { position: relative; margin: clamp(48px, 7svh, 80px) auto 0; border-radius: 22px 22px 0 0; overflow: hidden; }
 .hist-cover .ph { aspect-ratio: 21 / 9; border-radius: 0; padding: 28px 32px; align-items: flex-start; justify-content: flex-end; }
 
 .hist-intro { padding: 120px 0 72px; }
@@ -257,6 +257,8 @@
 .phero--prod { padding-bottom: 64px; }
 .prods-bar { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 40px; font-size: 14px; color: var(--muted); }
 .prods { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 72px clamp(20px, 3vw, 48px); }
+/* Màn rộng: 8 sản phẩm thành 2 hàng 4, không lẻ hàng cuối */
+@media (min-width: 1000px) { .prods { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 64px clamp(20px, 2vw, 28px); } }
 .prod { display: flex; flex-direction: column; align-items: center; text-align: center; transition: opacity .45s ease, transform .7s var(--e-out); }
 .prod.is-out { opacity: 0; transform: scale(.94) translateY(12px); }
 .prod[hidden] { display: none; }
@@ -283,7 +285,7 @@
 .prod__script { margin-top: 6px; font-family: var(--sans); font-size: 12px; font-weight: 600; line-height: 1.2; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
 .prod__name { margin-top: 10px; font-family: var(--serif); font-weight: 400; font-size: clamp(22px, 2vw, 28px); line-height: 1; letter-spacing: -0.025em; }
 .prod__type { margin-top: 8px; font-size: 14px; color: var(--muted); }
-.prod__row { margin-top: 16px; display: flex; align-items: center; gap: 12px; }
+.prod__row { margin-top: auto; padding-top: 16px; display: flex; align-items: center; gap: 12px; }
 .prod__price { font-size: 15px; font-weight: 600; }
 .prod__add {
   display: inline-flex; align-items: center; height: 40px; min-width: 40px; padding: 0 10px; gap: 0; border-radius: 999px;
@@ -365,7 +367,7 @@
 .evo__card:hover { transform: translateY(-6px); box-shadow: inset 0 0 0 1px rgba(19, 48, 79, .12), 0 18px 36px rgba(19, 48, 79, .1); }
 .evo__card .kicker { color: var(--tone, var(--sky-deep)); }
 .evo__icon { width: 64px; height: 64px; margin-top: 26px; color: var(--ink); }
-.evo__title { margin-top: auto; padding-top: 28px; font-family: var(--serif); font-weight: 400; font-size: 25px; line-height: 1.2; }
+.evo__title { margin-top: 0; padding-top: 56px; font-family: var(--serif); font-weight: 400; font-size: 25px; line-height: 1.2; }
 .evo__text { margin-top: 10px; font-size: 15px; color: var(--muted); }
 /* Thanh tiến trình dưới dải: chấm mảnh, phần đã xem là nét liền có chấm sáng ở đầu */
 .evo__bar { position: relative; margin-top: 32px; height: 10px; }
@@ -404,7 +406,7 @@
 .spec.lg { background: linear-gradient(180deg, rgba(255, 255, 255, .08), rgba(255, 255, 255, .02)), rgba(255, 255, 255, .04); }
 .spec small { display: block; font-family: var(--sans); font-weight: 700; text-transform: uppercase; letter-spacing: .14em; font-size: 11px; color: var(--sky-200); }
 .spec b { display: block; margin-top: 4px; font-size: 19px; font-weight: 500; letter-spacing: -0.01em; }
-.calc { margin-top: 18px; padding: 18px 20px; border-radius: 18px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14); }
+.calc { margin-top: 18px; padding: 18px 24px; border-radius: 18px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14); }
 .calc__row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 14px; color: var(--sky-100); }
 .calc__row output { font-size: 22px; font-weight: 500; color: var(--blossom); }
 .calc input[type="range"] { width: 100%; margin: 14px 0 6px; accent-color: var(--sky); }
@@ -466,7 +468,7 @@
 .ycal__today span { position: absolute; top: -26px; left: 0; translate: -50% 0; white-space: nowrap; padding: 3px 9px; border-radius: 999px; background: var(--cherry); color: #fff; font-size: 11.5px; font-weight: 700; }
 
 /* Năm giai đoạn: thẻ lớn xếp chồng khi cuộn (như "The coffee cycle" của Delta) */
-.ystack { padding: 0 0 48px; display: grid; gap: 28px; }
+.ystack { padding: 0 var(--gutter) 48px; display: grid; gap: 28px; }
 .ycard {
   position: sticky; top: calc(88px + var(--i) * 14px); height: min(660px, calc(100svh - 120px)); border-radius: 28px; overflow: hidden;
   color: #fff; background: var(--c);

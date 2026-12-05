@@ -296,7 +296,4 @@ F11 A moka pot on a gas stove with a thin wisp of steam, dark kitchen, side ligh
 - [ ] Ảnh nền toàn màn có bản điện thoại (`-m`).
 - [ ] Gửi kèm file preset màu đã dùng để lần chụp sau vẫn đồng nhất.
 
-**Cách thay ảnh vào trang:**
-- Thay khối `<div class="... ph ..." style="--ph: ...">…</div>` bằng `<img class="(giữ class bố cục cũ, bỏ ph)" src="assets/img/ten-anh.webp" alt="mô tả ngắn" width="…" height="…" loading="lazy" decoding="async">`.
-- Ảnh hero đầu trang không đặt `loading="lazy"`, và thêm `fetchpriority="high"`.
-- Ảnh có bản điện thoại dùng `<picture>` với `<source media="(max-width: 760px)" srcset="…-m.webp">`.
+**Cách thay ảnh vào trang:** không cần sửa HTML bằng tay. Bỏ ảnh vào thư mục `anh-moi/`, tên file bắt đầu bằng mã ảnh (ví dụ `A1.jpg`), rồi chạy `python3 cong-cu/dua-anh-vao-web.py`. Chi tiết ở README, mục "Thêm ảnh vào trang".

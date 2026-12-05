@@ -4,3 +4,9 @@
 # Cài đặt riêng của Claude trên máy; giữ lại cấu hình chạy thử trang
 .claude/*
 !.claude/launch.json
+
+# Ảnh gốc chờ xử lý (nặng, không đưa lên web). Ảnh cho web nằm ở assets/img/
+anh-moi/
+
+# File khoá khi Excel đang mở
+~$*

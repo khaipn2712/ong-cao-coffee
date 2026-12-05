@@ -38,7 +38,10 @@ git switch main && git reset --hard refs/tags/original && git push --force-with-
 | `assets/pages.js` | Hiệu ứng riêng của các trang con |
 | `assets/fonts/` | Fraunces và Archivo, tự lưu, chỉ giữ bộ ký tự Latin và tiếng Việt |
 | `assets/img/` | Họa tiết đường đồng mức, favicon, icon, ảnh chia sẻ (OG) |
-| `danh-sach-anh.md` | Danh sách ảnh cần chụp: nội dung, tỉ lệ, kích thước xuất |
+| `danh-sach-anh.md` | Yêu cầu ảnh và video: nội dung, kích thước, bố cục, màu, prompt |
+| `quan-ly-anh.xlsx` | Bảng quản lý ảnh (chuyển từ `danh-sach-anh.md`): yêu cầu, trạng thái, tiến độ |
+| `cong-cu/dua-anh-vao-web.py` | Lệnh đưa ảnh từ `anh-moi/` vào trang |
+| `assets/img/anh.json`, `anh.js` | Danh mục ảnh đã đưa lên trang, do lệnh trên tự ghi. Không sửa tay |
 | `noi-dung-website.md` | Bảng nội dung cũ của trang chủ (chưa cập nhật theo bản mới) |
 
 ## Hệ thiết kế (bản 10kweb)
@@ -47,6 +50,63 @@ git switch main && git reset --hard refs/tags/original && git push --force-with-
 - **Chữ:** Fraunces cho tiêu đề, Archivo cho chữ thường và nhãn. Không thêm họ chữ thứ ba.
 - **Chuyển động:** giữ 3 hiệu ứng đặc trưng (thẻ kính footer, chuyển trang, ảnh mở theo mặt nạ). Chữ không ẩn chờ cuộn.
 - **Ảnh chờ:** khối `.ph` có đường đồng mức mờ; thay bằng ảnh thật theo `danh-sach-anh.md`.
+
+## Thêm ảnh vào trang
+
+Mỗi ảnh có một **mã** (A1, B3, D2-1, E1-N…) ghi trong `quan-ly-anh.xlsx`. Mỗi chỗ đặt ảnh trên trang mang mã đó (`data-asset="A1"`), nên chỉ cần đặt tên file đúng mã.
+
+**Ảnh để ở đâu:**
+
+| Loại | Nơi lưu | Ghi chú |
+|---|---|---|
+| Ảnh gốc (RAW, bản scan, file Photoshop) | OneDrive, thư mục `Ong Cao – Anh goc/`, chia theo nhóm A–G | Không đưa vào dự án |
+| Ảnh chờ đưa lên | `anh-moi/` trong dự án | Không đưa lên GitHub (có trong `.gitignore`) |
+| Ảnh đã xử lý cho web | `assets/img/` | Lệnh tự tạo, có đưa lên GitHub |
+
+**Đặt tên file trong `anh-moi/`:** bắt đầu bằng mã ảnh, phần sau đặt gì cũng được.
+
+| Tên file | Nghĩa |
+|---|---|
+| `A1.jpg`, `A1-ban-chon.jpg` | Ảnh cho A1 |
+| `A1-m.jpg` | Bản riêng cho điện thoại. Không có thì lệnh tự cắt giữa ảnh chính |
+| `A2-ai.png` | Ảnh tạo bằng AI: trang tự ghi "Ảnh minh hoạ" ở góc ảnh |
+| `E1-N.png` | Ảnh sản phẩm tách nền, giữ nền trong suốt |
+
+Nhận JPG, PNG, WebP, TIFF. Ảnh iPhone dạng HEIC thì xuất sang JPG trước. Video chưa tự đưa vào được.
+
+**Chạy (lần đầu cài thư viện):**
+
+```bash
+python3 -m pip install --user pillow openpyxl
+```
+
+```bash
+python3 cong-cu/dua-anh-vao-web.py
+```
+
+Lệnh này:
+1. Cắt ảnh từ giữa và thu về đúng kích thước trong Excel, nén WebP. Nếu ảnh vượt giới hạn dung lượng, lệnh tự hạ chất lượng.
+2. Tự cắt các ảnh nhỏ nhóm G từ ảnh gốc của chúng, ví dụ G1 từ A1.
+3. Chèn ảnh vào mọi chỗ mang mã đó trên 7 trang. Chỗ ghi "dùng lại ảnh" trong Excel (ví dụ C6 dùng C4) tự lấy ảnh kia.
+4. Ghi vào `quan-ly-anh.xlsx`:
+   - **Sheet Danh sách:** trạng thái, ngày nhận, tên file, dung lượng, và 5 cột xanh ở cuối: kích thước thực tế, bản điện thoại thực tế, file gốc, cảnh báo (ảnh nhỏ hơn yêu cầu, vượt dung lượng, ảnh tự cắt nên xem lại…), giờ cập nhật.
+   - **Sheet Nhật ký:** thêm một dòng cho mỗi việc đã làm (thêm, thay, gỡ, tự cắt).
+   - Nếu Excel đang mở, trang web vẫn được cập nhật. Đóng Excel rồi chạy lại lệnh, không cần thêm ảnh, là phần Excel được ghi bù.
+5. Chuyển ảnh gốc sang `anh-moi/da-xu-ly/`.
+
+Muốn thay ảnh thì bỏ ảnh mới cùng mã vào `anh-moi/` rồi chạy lại. Các lệnh khác:
+
+```bash
+python3 cong-cu/dua-anh-vao-web.py --xoa A1 B3
+```
+
+```bash
+python3 cong-cu/dua-anh-vao-web.py --kiem-tra
+```
+
+`--xoa` gỡ ảnh khỏi trang và trả lại khối ảnh chờ; `--kiem-tra` chỉ in tình trạng, không đổi file nào.
+
+**Sau khi chạy:** xem thử trên máy (mục dưới). Đặc biệt kiểm tra chỗ cắt của bản điện thoại và ảnh nhỏ. Cắt chưa đẹp thì gửi riêng file `-m` hoặc file G đã cắt tay. Mô tả ảnh (alt) lấy từ chú thích tạm của từng chỗ, nên đọc lại trong HTML. Ưng rồi mới đẩy lên GitHub.
 
 ## Chạy thử trên máy
 

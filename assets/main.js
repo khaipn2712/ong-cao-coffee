@@ -774,6 +774,18 @@
         var p = st.photos[k];
         fig.querySelector('.ph').style.setProperty('--ph', p.c);
         fig.querySelector('.ph__label').textContent = (l === 'en' ? 'Placeholder: ' : 'Ảnh tạm: ') + p[l].toLowerCase();
+        // Ảnh thật nếu đã có (mã D<giai đoạn>-<thứ tự>, danh mục ở assets/img/anh.js)
+        var ph = fig.querySelector('.ph'), a = (window.ANH || {})['D' + (view + 1) + '-' + (k + 1)];
+        var old = ph.querySelector('.ph__img'), badge = ph.querySelector('.ph__ai');
+        if (!a || (old && old.getAttribute('src') !== a.src)) { if (old) old.remove(); old = null; }
+        if (badge && !(a && a.ai)) badge.remove();
+        if (a && !old) {
+          var img = new Image(a.w, a.h);
+          img.className = 'ph__img'; img.alt = a.alt; img.loading = 'lazy'; img.decoding = 'async'; img.src = a.src;
+          ph.prepend(img);
+          if (a.ai && !ph.querySelector('.ph__ai')) { var b = document.createElement('span'); b.className = 'ph__ai'; b.lang = 'vi'; b.textContent = 'Ảnh minh hoạ'; ph.appendChild(b); }
+        }
+        ph.classList.toggle('has-img', !!a);
         var cap = fig.querySelector('figcaption');
         cap.textContent = p[l];
         var small = document.createElement('small');

@@ -115,7 +115,7 @@ html[lang="en"] body [lang="vi"] { display: none; }
 
 /* Khung ảnh chờ: mọi ảnh chưa chụp dùng chung một cách trình bày.
    Nền một sắc mực, đường đồng mức mờ của đất Rừng Lạnh, chú thích nhỏ như ghi chú trong sổ.
-   Khi có ảnh thật: thay cả khối .ph bằng <img> cùng tỉ lệ (xem danh-sach-anh.md). */
+   Khi có ảnh thật: bỏ ảnh vào anh-moi/ rồi chạy cong-cu/dua-anh-vao-web.py, ảnh được chèn vào khối có data-asset. */
 .ph {
   position: relative; overflow: hidden; border-radius: 6px;
   display: flex; align-items: flex-end; padding: 12px;
@@ -127,6 +127,24 @@ html[lang="en"] body [lang="vi"] { display: none; }
   -webkit-mask: url("img/contour.svg") center / cover no-repeat;
   mask: url("img/contour.svg") center / cover no-repeat;
 }
+/* Ảnh thật (do cong-cu/dua-anh-vao-web.py chèn): phủ kín khung, ẩn đường đồng mức và chú thích tạm */
+.has-img { background-image: none; }
+.ph.has-img::before, .footer__bg.has-img::before { display: none; }
+.has-img > .ph__label { display: none; }
+.ph__img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+img.ph__img, .ph__img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.memo__img.has-img, .print__img.has-img, .print-frame.has-img, .glass__img.has-img { padding: 0; }
+.ph__ai {
+  position: absolute; right: 8px; bottom: 8px; z-index: 2; padding: 2px 7px; border-radius: 4px;
+  font-size: 10px; line-height: 1.5; font-weight: 600; letter-spacing: .02em;
+  background: rgba(255, 255, 255, .86); color: var(--ink);
+}
+.footer__bg .ph__ai, .hero__media .ph__ai, .journey__layer .ph__ai { bottom: auto; top: calc(72px + 2%); right: 2%; }
+/* Gói thật thay gói vẽ: ảnh tách nền đứng tự nhiên, không khung màu */
+.bag.has-img { aspect-ratio: auto; background: none; box-shadow: none; border-radius: 0; }
+.bag.has-img::before { display: none; }
+.bag.has-img > :not(.ph__img) { display: none; }
+.bag > img.ph__img { position: static; width: auto; height: 100%; object-fit: contain; filter: drop-shadow(0 10px 14px rgba(19, 48, 79, .18)); }
 .ph__label { position: relative; z-index: 1; font-size: 12px; line-height: 1.4; font-weight: 500; letter-spacing: .01em; max-width: 26ch; }
 .ph__label::before { content: ""; display: block; width: 20px; height: 1px; margin-bottom: 8px; background: currentColor; opacity: .7; }
 .hero__media .ph__label::before, .journey__layer .ph__label::before, .footer__bg .ph__label::before, .ycard__bg .ph__label::before { margin-left: auto; }
@@ -420,6 +438,11 @@ a.glass__cell:hover, .glass__face:hover { background-color: rgba(251, 250, 246, 
 .pstrip__viewport::-webkit-scrollbar { display: none; }
 .pstrip__track { display: flex; gap: 36px; width: max-content; margin: 0 auto; }
 .ptile { scroll-snap-align: start; }
+/* Đủ chỗ cho cả 4 ô: chia đều đúng bề ngang khung trang */
+@media (min-width: 1000px) {
+  .pstrip__track { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: 100%; max-width: calc(var(--wrap) - 2 * var(--gutter)); }
+  .pstrip__track .ptile { width: auto; }
+}
 .ptile {
   --frame-h: calc(var(--hero-h, clamp(620px, calc(100svh - 112px), 900px)) / 6);
   /* Tỉ lệ theo ảnh mẫu: khung 570 × 350 → rộng ≈ 1,63 lần cao */
@@ -984,7 +1007,9 @@ a.glass__cell:hover, .glass__face:hover { background-color: rgba(251, 250, 246, 
   display: grid; grid-template-columns: 1.15fr .95fr 1fr .95fr .35fr 1.25fr;
   grid-template-rows: auto minmax(12px, 1fr) auto; column-gap: 28px;
   /* Thẻ kính cao khoảng 45% màn nền phía sau (đệm trên + nội dung = 45svh) */
-  padding: 0 calc(16px + var(--fpad)) 24px; min-height: calc(45svh - 34px);
+  /* Mép nội dung thẳng với khung trang (logo, menu ở đầu trang); màn hẹp hơn khung thì giữ khoảng đệm của thẻ kính */
+  --fx: max(calc(16px + var(--fpad)), calc((100% - var(--wrap)) / 2 + var(--gutter)));
+  padding: 0 var(--fx) 24px; min-height: calc(45svh - 34px);
   font-size: 14px; line-height: 1.5;
 }
 .footer__logo { grid-area: 1 / 1; align-self: start; }
@@ -1020,7 +1045,7 @@ a.glass__cell:hover, .glass__face:hover { background-color: rgba(251, 250, 246, 
 .social__a.tam { text-decoration: none; outline: 1px dashed rgba(255, 255, 255, .4); outline-offset: 2px; }
 
 /* Khối đăng ký đứng giữa hàng dưới, rộng vừa đủ để ô email và nút nằm cùng một hàng */
-.footer__signup { grid-area: 3 / 3 / 4 / 6; align-self: end; justify-self: center; width: min(100%, 400px); }
+.footer__signup { grid-area: 3 / 3 / 4 / 6; align-self: end; justify-self: start; width: min(100%, 400px); }
 .fcol .fcol__big { white-space: nowrap; }
 @media (min-width: 761px) and (max-width: 1180px) {
   .footer__inner { grid-template-columns: minmax(0, .8fr) minmax(0, 1fr) minmax(0, .9fr) minmax(0, 1fr) minmax(0, 1.2fr); column-gap: 22px; }
@@ -1030,7 +1055,7 @@ a.glass__cell:hover, .glass__face:hover { background-color: rgba(251, 250, 246, 
 /* Dòng cuối nằm ngoài thẻ kính, chữ in hoa hẹp rất nhỏ trên nền */
 .footer__bar {
   height: var(--bar-h); display: flex; align-items: center; justify-content: space-between; gap: 8px 24px;
-  padding: 0 calc(16px + clamp(40px, 3.4vw, 56px)); font-size: 11.5px; font-weight: 600; color: var(--blossom); opacity: .78;
+  padding: 0 max(calc(16px + clamp(40px, 3.4vw, 56px)), calc((100% - var(--wrap)) / 2 + var(--gutter))); font-size: 11.5px; font-weight: 600; color: var(--blossom); opacity: .78;
 }
 .footer__bar-links { display: flex; flex-wrap: wrap; gap: 6px 22px; }
 .footer__bar a { color: inherit; text-decoration: none; }
@@ -1223,7 +1248,7 @@ a.glass__cell:hover, .glass__face:hover { background-color: rgba(251, 250, 246, 
 .pcard__script { margin-top: 18px; font-family: var(--sans); font-size: 12px; font-weight: 600; line-height: 1.2; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
 .pcard__name { margin-top: 10px; font-family: var(--serif); font-weight: 400; font-size: 19px; line-height: 1.25; }
 .pcard__fit { margin-top: 6px; font-size: 14.5px; color: var(--muted); }
-.pcard__price { margin-top: 10px; font-size: 15px; font-weight: 600; }
+.pcard__price { margin-top: auto; padding-top: 10px; font-size: 15px; font-weight: 600; }
 .pcard__price small { font-weight: 400; color: var(--muted); font-size: 13px; }
 .pcard__script, .pcard__name, .pcard__fit, .pcard__price { transition: opacity .8s ease, transform 1s cubic-bezier(.22, 1, .36, 1); transition-delay: calc(var(--d, 0) * .1s + .55s); }
 
