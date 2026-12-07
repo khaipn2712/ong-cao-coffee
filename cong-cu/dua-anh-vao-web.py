@@ -36,7 +36,7 @@ MOBILE_MAX = 760  # khớp với điểm ngắt điện thoại của trang
 PENDING = os.path.join(INBOX, '.cho-ghi-excel.json')  # nhật ký chờ ghi khi Excel đang mở
 
 try:
-    from PIL import Image, ImageOps
+    from PIL import Image, ImageFilter, ImageOps
     from openpyxl import load_workbook
 except ImportError:
     sys.exit('Thiếu thư viện. Chạy một lần:\n  python3 -m pip install --user pillow openpyxl')
@@ -121,15 +121,32 @@ def contain(im, w, h):
 
 
 def save_webp(im, path, kb):
-    """Nén WebP chất lượng 80, hạ dần tới 55 nếu vượt giới hạn dung lượng."""
+    """Nén WebP chất lượng 80, hạ dần tới 55. Nếu vẫn vượt giới hạn dung lượng
+    (ảnh nhiều chi tiết như sân phơi, tán lá, sỏi) thì khử nhiễu nhẹ rồi thu nhỏ
+    từng bậc 10%, tối đa còn 80% để không mất nét. Vẫn vượt thì giữ bản nhẹ nhất và báo.
+    Trả về (KB, chất lượng, kích thước thật)."""
     if im.mode not in ('RGB', 'RGBA'):
         im = im.convert('RGBA' if 'A' in im.getbands() else 'RGB')
-    for q in (80, 75, 70, 65, 60, 55):
-        im.save(path, 'WEBP', quality=q, method=6)
+    steps = [(1, False, q) for q in (80, 75, 70, 65, 60, 55)]
+    steps += [(s, True, q) for s in (1, .9, .8) for q in (60, 55, 50)]
+    soft = None
+    for scale, denoise, q in steps:
+        out = im
+        if denoise:
+            soft = soft or im.filter(ImageFilter.MedianFilter(3))
+            out = soft
+        if scale < 1:
+            out = out.resize((round(im.width * scale), round(im.height * scale)), Image.LANCZOS)
+        out.save(path, 'WEBP', quality=q, method=6)
         size = os.path.getsize(path) / 1024
         if size <= kb:
             break
-    return round(size), q
+    return round(size), q, out.size
+
+
+def shrunk_note(want, got):
+    """Ghi chú khi ảnh đã bị thu nhỏ để vừa dung lượng."""
+    return 'Thu nhỏ còn %d×%d (%d%%) cho vừa dung lượng' % (got[0], got[1], round(100 * got[0] / want[0]))
 
 
 def open_image(path, keep_alpha):
@@ -205,8 +222,12 @@ def process_inbox(specs, manifest, dry):
         entry = dict(file=sp['fname'], w=out.width, h=out.height, ai=is_ai, src=f, at=now(), warn=warn)
         if not dry:
             path = os.path.join(IMG_DIR, sp['fname'])
-            entry['kb'], q = save_webp(out, path, sp['kb'])
+            entry['kb'], q, got = save_webp(out, path, sp['kb'])
             entry['v'] = digest(path)
+            if got != out.size:
+                entry['w'], entry['h'] = got
+                warn.append(shrunk_note(out.size, got))
+                say('  ↓ %s: %s.' % (f, shrunk_note(out.size, got)))
             if entry['kb'] > sp['kb']:
                 warn.append('%dKB, vượt giới hạn %dKB' % (entry['kb'], sp['kb']))
                 say('  ⚠ %s: %dKB, vẫn vượt giới hạn %dKB dù đã nén tới chất lượng %d.' % (f, entry['kb'], sp['kb'], q))
@@ -221,13 +242,14 @@ def process_inbox(specs, manifest, dry):
                 warn.append('Bản điện thoại tự cắt từ giữa ảnh, nên xem lại')
             if not dry:
                 mpath = os.path.join(IMG_DIR, mname)
-                entry['mkb'], _ = save_webp(mout, mpath, sp['kb'])
+                entry['mkb'], _, mgot = save_webp(mout, mpath, sp['kb'])
                 entry['mv'] = digest(mpath)
+                entry['mw'], entry['mh'] = mgot
         manifest[id_] = entry
         done.append(id_)
         if not dry:
             log(id_, action, src=f + (' + ' + mobiles[id_][0] if id_ in mobiles else ''), entry=entry)
-        say('  ✓ %s → assets/img/%s (%d×%d%s%s)' % (f, sp['fname'], out.width, out.height,
+        say('  ✓ %s → assets/img/%s (%d×%d%s%s)' % (f, sp['fname'], entry['w'], entry['h'],
             ', %dKB' % entry['kb'] if 'kb' in entry else '', ', có bản điện thoại' if sp['mw'] else ''))
         if not dry:
             for name in [f] + ([mobiles[id_][0]] if id_ in mobiles else []):
@@ -245,9 +267,9 @@ def process_inbox(specs, manifest, dry):
         mname = sp['fname_m'] or sp['fname'].replace('.webp', '-m.webp')
         if not dry:
             mpath = os.path.join(IMG_DIR, mname)
-            kb, _ = save_webp(mout, mpath, sp['kb'])
+            kb, _, mgot = save_webp(mout, mpath, sp['kb'])
             e = manifest[id_]
-            e.update(m=mname, mw=mout.width, mh=mout.height, mkb=kb, mv=digest(mpath), m_src=f, at=now())
+            e.update(m=mname, mw=mgot[0], mh=mgot[1], mkb=kb, mv=digest(mpath), m_src=f, at=now())
             e['warn'] = [w for w in e.get('warn', []) if not w.startswith('Bản điện thoại tự cắt')]
             log(id_, 'Thay bản điện thoại', src=f, entry=e)
             shutil.move(os.path.join(INBOX, f), os.path.join(DONE, f))
@@ -278,7 +300,8 @@ def derive_crops(specs, manifest, dry):
                      warn=['Tự cắt từ %s, nên xem lại chỗ cắt' % sp['ref']])
         if not dry:
             path = os.path.join(IMG_DIR, sp['fname'])
-            entry['kb'], _ = save_webp(out, path, sp['kb'])
+            entry['kb'], _, got = save_webp(out, path, sp['kb'])
+            entry['w'], entry['h'] = got
             entry['v'] = digest(path)
         manifest[id_] = entry
         made.append(id_)

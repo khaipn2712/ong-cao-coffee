@@ -85,7 +85,7 @@ python3 cong-cu/dua-anh-vao-web.py
 ```
 
 Lệnh này:
-1. Cắt ảnh từ giữa và thu về đúng kích thước trong Excel, nén WebP. Nếu ảnh vượt giới hạn dung lượng, lệnh tự hạ chất lượng.
+1. Cắt ảnh từ giữa và thu về đúng kích thước trong Excel, nén WebP. Nếu ảnh vượt giới hạn dung lượng, lệnh hạ chất lượng tới 55; vẫn nặng (ảnh nhiều chi tiết như sân phơi, tán lá) thì khử nhiễu nhẹ và thu nhỏ tối đa còn 80% kích thước, ghi lại trong cột Cảnh báo. Ảnh vẫn vượt sau đó được giữ ở bản nhẹ nhất và báo lại.
 2. Tự cắt các ảnh nhỏ nhóm G từ ảnh gốc của chúng, ví dụ G1 từ A1.
 3. Chèn ảnh vào mọi chỗ mang mã đó trên 7 trang. Chỗ ghi "dùng lại ảnh" trong Excel (ví dụ C6 dùng C4) tự lấy ảnh kia.
 4. Ghi vào `quan-ly-anh.xlsx`:

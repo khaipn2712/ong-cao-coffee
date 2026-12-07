@@ -1,1 +1,415 @@
-{}
+{
+ "A11": {
+  "ai": false,
+  "at": "2026-12-07 13:10",
+  "file": "a11-canh-trang-hoa-can.webp",
+  "h": 1320,
+  "kb": 85,
+  "m": "a11-canh-trang-hoa-can-m.webp",
+  "m_src": "A11-m.jpg",
+  "mh": 1920,
+  "mkb": 55,
+  "mv": "05dc7f8a",
+  "mw": 1080,
+  "src": "A11.jpg",
+  "v": "1247ab92",
+  "w": 2400,
+  "warn": []
+ },
+ "A12": {
+  "ai": false,
+  "at": "2026-12-07 13:10",
+  "file": "a12-chum-qua-xanh.webp",
+  "h": 1320,
+  "kb": 229,
+  "m": "a12-chum-qua-xanh-m.webp",
+  "m_src": "A12-m.jpg",
+  "mh": 1920,
+  "mkb": 119,
+  "mv": "b2bd8b14",
+  "mw": 1080,
+  "src": "A12.jpg",
+  "v": "afccb13a",
+  "w": 2400,
+  "warn": []
+ },
+ "A13": {
+  "ai": false,
+  "at": "2026-12-07 13:10",
+  "file": "a13-qua-do-tren-canh.webp",
+  "h": 1320,
+  "kb": 93,
+  "m": "a13-qua-do-tren-canh-m.webp",
+  "m_src": "A13-m.jpg",
+  "mh": 1920,
+  "mkb": 85,
+  "mv": "c4f9c1ef",
+  "mw": 1080,
+  "src": "A13.jpg",
+  "v": "d9c2509c",
+  "w": 2400,
+  "warn": []
+ },
+ "A14": {
+  "ai": false,
+  "at": "2026-12-07 23:33",
+  "file": "a14-san-phoi-luc-binh-minh.webp",
+  "h": 1320,
+  "kb": 335,
+  "m": "a14-san-phoi-luc-binh-minh-m.webp",
+  "m_src": "A14-m.jpg",
+  "mh": 1920,
+  "mkb": 242,
+  "mv": "691019f8",
+  "mw": 1080,
+  "src": "A14.jpg",
+  "v": "fbe3b69e",
+  "w": 2400,
+  "warn": []
+ },
+ "A16": {
+  "ai": false,
+  "at": "2026-12-07 23:33",
+  "file": "a16-vuon-ca-phe-rung-lanh-luc-sang.webp",
+  "h": 1458,
+  "kb": 338,
+  "m": "a16-vuon-ca-phe-rung-lanh-luc-sang-m.webp",
+  "m_src": "A16-m.jpg",
+  "mh": 1920,
+  "mkb": 349,
+  "mv": "1172e33b",
+  "mw": 1080,
+  "src": "A16.jpg",
+  "v": "da86a137",
+  "w": 2592,
+  "warn": [
+   "Thu nhỏ còn 2592×1458 (90%) cho vừa dung lượng"
+  ]
+ },
+ "A2": {
+  "ai": false,
+  "at": "2026-12-07 13:10",
+  "file": "a2-mam-ca-phe-non-trong-bau-dat.webp",
+  "h": 1600,
+  "kb": 273,
+  "m": "a2-mam-ca-phe-non-trong-bau-dat-m.webp",
+  "m_src": "A2-m.jpg",
+  "mh": 2160,
+  "mkb": 261,
+  "mv": "9a363672",
+  "mw": 1080,
+  "src": "A2.jpg",
+  "v": "ce018497",
+  "w": 2880,
+  "warn": []
+ },
+ "A3": {
+  "ai": false,
+  "at": "2026-12-07 23:33",
+  "file": "a3-hoa-ca-phe-trang-phu-kin-canh.webp",
+  "h": 1440,
+  "kb": 344,
+  "m": "a3-hoa-ca-phe-trang-phu-kin-canh-m.webp",
+  "m_src": "A3-m.jpg",
+  "mh": 2160,
+  "mkb": 282,
+  "mv": "91466ca0",
+  "mw": 1080,
+  "src": "A3.jpg",
+  "v": "a11de279",
+  "w": 2592,
+  "warn": [
+   "Thu nhỏ còn 2592×1440 (90%) cho vừa dung lượng"
+  ]
+ },
+ "A4": {
+  "ai": false,
+  "at": "2026-12-07 13:10",
+  "file": "a4-chum-qua-robusta-chin-do-tren-canh.webp",
+  "h": 1600,
+  "kb": 217,
+  "m": "a4-chum-qua-robusta-chin-do-tren-canh-m.webp",
+  "m_src": "A4-m.jpg",
+  "mh": 2160,
+  "mkb": 114,
+  "mv": "01380bbf",
+  "mw": 1080,
+  "src": "A4.jpg",
+  "v": "5d00a8eb",
+  "w": 2880,
+  "warn": []
+ },
+ "A6": {
+  "ai": false,
+  "at": "2026-12-07 23:34",
+  "file": "a6-hoa-ca-phe-trang-phu-kin-vuon.webp",
+  "h": 2000,
+  "kb": 360,
+  "m": "a6-hoa-ca-phe-trang-phu-kin-vuon-m.webp",
+  "m_src": "A6-m.jpg",
+  "mh": 2400,
+  "mkb": 314,
+  "mv": "7375bfd4",
+  "mw": 1200,
+  "src": "A6.jpg",
+  "v": "ea7bc8c4",
+  "w": 2304,
+  "warn": [
+   "Thu nhỏ còn 2304×2000 (80%) cho vừa dung lượng",
+   "360KB, vượt giới hạn 350KB"
+  ]
+ },
+ "A7": {
+  "ai": false,
+  "at": "2026-12-07 23:34",
+  "file": "a7-vuon-mua-mua-qua-xanh-tren-canh.webp",
+  "h": 1782,
+  "kb": 342,
+  "m": "a7-vuon-mua-mua-qua-xanh-tren-canh-m.webp",
+  "m_src": "A7-m.jpg",
+  "mh": 1980,
+  "mkb": 286,
+  "mv": "351d403f",
+  "mw": 990,
+  "src": "A7.jpg",
+  "v": "d01562ff",
+  "w": 2052,
+  "warn": [
+   "Ảnh nhỏ hơn yêu cầu 2880×2500",
+   "Thu nhỏ còn 2052×1782 (90%) cho vừa dung lượng"
+  ]
+ },
+ "A8": {
+  "ai": false,
+  "at": "2026-12-07 23:34",
+  "file": "a8-nguoi-nha-hai-qua-giua-vuon.webp",
+  "h": 2000,
+  "kb": 528,
+  "m": "a8-nguoi-nha-hai-qua-giua-vuon-m.webp",
+  "m_src": "A8-m.jpg",
+  "mh": 2400,
+  "mkb": 310,
+  "mv": "38747e58",
+  "mw": 1200,
+  "src": "A8.jpg",
+  "v": "04d69c76",
+  "w": 2304,
+  "warn": [
+   "Thu nhỏ còn 2304×2000 (80%) cho vừa dung lượng",
+   "528KB, vượt giới hạn 350KB"
+  ]
+ },
+ "A9": {
+  "ai": false,
+  "at": "2026-12-07 23:44",
+  "file": "a9-san-phoi-day-qua-ruc-nang.webp",
+  "h": 2000,
+  "kb": 463,
+  "m": "a9-san-phoi-day-qua-ruc-nang-m.webp",
+  "m_src": "A9-m.jpg",
+  "mh": 2400,
+  "mkb": 252,
+  "mv": "e2cfcef9",
+  "mw": 1200,
+  "src": "A9.jpg",
+  "v": "77efe2cf",
+  "w": 2304,
+  "warn": [
+   "Thu nhỏ còn 2304×2000 (80%) cho vừa dung lượng",
+   "463KB, vượt giới hạn 350KB"
+  ]
+ },
+ "C1": {
+  "ai": false,
+  "at": "2026-12-07 13:11",
+  "file": "c1-loi-di-giua-vuon-ca-phe-o.webp",
+  "h": 840,
+  "kb": 174,
+  "src": "C1.jpg",
+  "v": "d2b4d4fe",
+  "w": 1200,
+  "warn": []
+ },
+ "C12": {
+  "ai": false,
+  "at": "2026-12-07 13:11",
+  "file": "c12-cay-che-bong-giua-vuon.webp",
+  "h": 1250,
+  "kb": 172,
+  "src": "C12.jpg",
+  "v": "842085a0",
+  "w": 1000,
+  "warn": []
+ },
+ "C5": {
+  "ai": false,
+  "at": "2026-12-07 13:11",
+  "file": "c5-vuon-ca-phe-rung-lanh.webp",
+  "h": 800,
+  "kb": 144,
+  "src": "C5.jpg",
+  "v": "9fb6aa29",
+  "w": 800,
+  "warn": []
+ },
+ "D1-1": {
+  "ai": false,
+  "at": "2026-12-07 13:11",
+  "file": "giai-doan-1-canh-trang-hoa.webp",
+  "h": 1000,
+  "kb": 85,
+  "src": "D1-1.jpg",
+  "v": "a9060e7b",
+  "w": 800,
+  "warn": []
+ },
+ "D2-1": {
+  "ai": false,
+  "at": "2026-12-07 13:11",
+  "file": "giai-doan-2-chum-qua-xanh.webp",
+  "h": 1000,
+  "kb": 179,
+  "src": "D2-1.jpg",
+  "v": "3f45c34a",
+  "w": 800,
+  "warn": []
+ },
+ "D3-1": {
+  "ai": false,
+  "at": "2026-12-07 13:11",
+  "file": "giai-doan-3-qua-do-tren-canh.webp",
+  "h": 1000,
+  "kb": 80,
+  "src": "D3-1.jpg",
+  "v": "104feb5c",
+  "w": 800,
+  "warn": []
+ },
+ "D3-2": {
+  "ai": false,
+  "at": "2026-12-07 13:11",
+  "file": "giai-doan-3-gui-ca-phe-vua-hai.webp",
+  "h": 1000,
+  "kb": 116,
+  "src": "D3-2.jpg",
+  "v": "af51efc3",
+  "w": 800,
+  "warn": []
+ },
+ "D3-3": {
+  "ai": false,
+  "at": "2026-12-07 23:35",
+  "file": "giai-doan-3-me-dau-tren-san-phoi.webp",
+  "h": 900,
+  "kb": 175,
+  "src": "D3-3.jpg",
+  "v": "baeb585d",
+  "w": 720,
+  "warn": [
+   "Thu nhỏ còn 720×900 (90%) cho vừa dung lượng"
+  ]
+ },
+ "D4-2": {
+  "ai": false,
+  "at": "2026-12-07 13:11",
+  "file": "giai-doan-4-dao-ca-phe-bang-cao.webp",
+  "h": 1000,
+  "kb": 173,
+  "src": "D4-2.jpg",
+  "v": "6a19b7b5",
+  "w": 800,
+  "warn": []
+ },
+ "F1": {
+  "ai": false,
+  "at": "2026-12-07 13:11",
+  "file": "nhat-ky-f1-mua-hai-2026-goi-ten-bai-noi.webp",
+  "h": 1200,
+  "kb": 108,
+  "src": "F1.jpg",
+  "v": "b648b474",
+  "w": 1600,
+  "warn": []
+ },
+ "F3": {
+  "ai": false,
+  "at": "2026-12-07 23:35",
+  "file": "nhat-ky-f3-mot-ngay-dai-tren-san-phoi.webp",
+  "h": 900,
+  "kb": 116,
+  "src": "F3.jpg",
+  "v": "b84e5ac7",
+  "w": 1200,
+  "warn": []
+ },
+ "G10": {
+  "ai": false,
+  "at": "2026-12-07 23:35",
+  "file": "nho-g10-trang-chu-cat-tu-f3.webp",
+  "from": "F3",
+  "from_v": "b84e5ac7",
+  "h": 240,
+  "kb": 16,
+  "v": "509beb88",
+  "w": 240,
+  "warn": [
+   "Tự cắt từ F3, nên xem lại chỗ cắt"
+  ]
+ },
+ "G12": {
+  "ai": false,
+  "at": "2026-12-07 13:11",
+  "file": "nho-g12-qua-chin-do-tren-canh.webp",
+  "from": "A4",
+  "from_v": "5d00a8eb",
+  "h": 480,
+  "kb": 25,
+  "v": "a1528657",
+  "w": 400,
+  "warn": [
+   "Tự cắt từ A4, nên xem lại chỗ cắt"
+  ]
+ },
+ "G2": {
+  "ai": false,
+  "at": "2026-12-07 13:11",
+  "file": "nho-g2-hero-cat-tu-a2.webp",
+  "from": "A2",
+  "from_v": "ce018497",
+  "h": 124,
+  "kb": 6,
+  "v": "f944a44a",
+  "w": 200,
+  "warn": [
+   "Tự cắt từ A2, nên xem lại chỗ cắt"
+  ]
+ },
+ "G4": {
+  "ai": false,
+  "at": "2026-12-07 23:35",
+  "file": "nho-g4-hom-nay-o-nong-trai.webp",
+  "from": "A8",
+  "from_v": "04d69c76",
+  "h": 260,
+  "kb": 35,
+  "v": "77c93996",
+  "w": 400,
+  "warn": [
+   "Tự cắt từ A8, nên xem lại chỗ cắt"
+  ]
+ },
+ "G8": {
+  "ai": false,
+  "at": "2026-12-07 13:11",
+  "file": "nho-g8-nhat-ky.webp",
+  "from": "F1",
+  "from_v": "b648b474",
+  "h": 250,
+  "kb": 11,
+  "v": "6e201dfb",
+  "w": 220,
+  "warn": [
+   "Tự cắt từ F1, nên xem lại chỗ cắt"
+  ]
+ }
+}
