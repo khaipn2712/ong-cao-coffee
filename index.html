@@ -94,7 +94,7 @@
   <!-- Lớp nền: mỗi cảnh một ảnh, phóng sẵn rồi lùi chậm -->
   <div class="hero__bg" aria-hidden="true">
     <div class="hero__slide is-active" data-duration="7000">
-      <div class="hero__media ph" data-asset="A1" data-asset-eager style="--ph: var(--slate-500)">
+      <div class="hero__media ph has-img" data-asset="A1" data-asset-eager style="--ph: var(--slate-500)"><picture class="ph__img" data-anh="A1"><source media="(max-width: 760px)" srcset="assets/img/a1-ong-cao-anh-cu-ben-cac-chau-m.webp?v=f4296358" width="1080" height="2160"><img src="assets/img/a1-ong-cao-anh-cu-ben-cac-chau.webp?v=3c590372" alt="Ông Cao (ảnh sepia) đứng cạnh các cháu hôm nay" width="2880" height="1600" fetchpriority="high" decoding="async"></picture>
         <span class="ph__label tam"><span lang="vi">Ảnh tạm: ông Cao (ảnh sepia) đứng cạnh các cháu hôm nay</span><span lang="en">Placeholder: Mr. Cao (sepia photo) standing beside his grandchildren today</span></span>
       </div>
     </div>
@@ -104,7 +104,7 @@
       <div class="hero__stage"><div class="hero__media ph has-img" data-asset="A4" style="--ph: var(--cherry-700)"><picture class="ph__img" data-anh="A4"><source media="(max-width: 760px)" srcset="assets/img/a4-chum-qua-robusta-chin-do-tren-canh-m.webp?v=01380bbf" width="1080" height="2160"><img src="assets/img/a4-chum-qua-robusta-chin-do-tren-canh.webp?v=5d00a8eb" alt="Chùm quả Robusta chín đỏ" width="2880" height="1600" loading="lazy" decoding="async"></picture><span class="ph__label tam"><span lang="vi">Ảnh tạm: chùm quả Robusta chín đỏ</span><span lang="en">Placeholder: ripe red Robusta cherries</span></span></div></div>
     </div>
     <div class="hero__slide" data-duration="7000">
-      <div class="hero__media ph" data-asset="A5" style="--ph: var(--sky-700)">
+      <div class="hero__media ph has-img is-ai" data-asset="A5" style="--ph: var(--sky-700)"><picture class="ph__img" data-anh="A5"><source media="(max-width: 760px)" srcset="assets/img/a5-doi-tay-dao-hat-trong-me-rang-m.webp?v=128a30d5" width="756" height="1512"><img src="assets/img/a5-doi-tay-dao-hat-trong-me-rang.webp?v=b6963b6e" alt="Đôi tay đảo hạt trong mẻ rang" width="2688" height="1493" loading="lazy" decoding="async"></picture><span class="ph__ai" lang="vi">Ảnh minh hoạ</span>
         <span class="ph__label tam"><span lang="vi">Ảnh tạm: đôi tay đảo hạt trong mẻ rang</span><span lang="en">Placeholder: hands turning beans in a roasting batch</span></span>
       </div>
     </div>
@@ -201,7 +201,7 @@
           <span class="glass__title"><span lang="vi">Hôm nay ở nông trại</span><span lang="en">On the farm today</span></span>
         </a>
         <a href="#ghe-shop" class="glass__face">
-          <span class="glass__img ph" data-asset="G5" style="--ph: var(--sky-500)"><span class="ph__label tam"><span lang="vi">Ảnh shop</span><span lang="en">Shop photo</span></span></span>
+          <span class="glass__img ph has-img" data-asset="G5" style="--ph: var(--sky-500)"><img class="ph__img" data-anh="G5" src="assets/img/nho-g5-cua-hang.webp?v=ccb3c821" alt="Cửa hàng đang được xây" width="400" height="236" loading="lazy" decoding="async"><span class="ph__label tam"><span lang="vi">Ảnh shop</span><span lang="en">Shop photo</span></span></span>
           <span class="glass__title"><span lang="vi">Ghé shop</span><span lang="en">Visit the shop</span></span>
           <span class="glass__text tam"><span lang="vi">Dự kiến khai trương giữa năm 2027</span><span lang="en">Opening expected mid-2027</span></span>
         </a>
@@ -214,7 +214,7 @@
 
       <div class="glass__cell lg glass__wide" data-rotate>
         <a href="#chuyen" class="glass__face is-on">
-          <span class="glass__img glass__img--side ph" data-asset="G7" style="--ph: var(--slate-400)"><span class="ph__label tam"><span lang="vi">Ảnh ông Cao</span><span lang="en">Mr. Cao</span></span></span>
+          <span class="glass__img glass__img--side ph has-img" data-asset="G7" style="--ph: var(--slate-400)"><img class="ph__img" data-anh="G7" src="assets/img/nho-g7-chuyen-ong-cao.webp?v=4cf043d9" alt="Chân dung ông Nguyễn Bá Cao (1930–2009)" width="220" height="250" loading="lazy" decoding="async"><span class="ph__label tam"><span lang="vi">Ảnh ông Cao</span><span lang="en">Mr. Cao</span></span></span>
           <span class="glass__body">
             <span class="glass__title"><span lang="vi">Câu chuyện ông Cao</span><span lang="en">Mr. Cao's story</span></span>
             <span class="glass__text"><span lang="vi">Từ đồn điền Đức Lập đến nông trại Đức An, ba thế hệ giữ nghề bằng đôi tay.</span><span lang="en">From the Đức Lập plantation to the Đức An farm, three generations have kept the craft by hand.</span></span>
@@ -238,7 +238,7 @@
     <ol class="thumbs" id="heroThumbs">
       <li><button type="button" class="thumb is-active" aria-current="true">
         <span class="thumb__bar"><span class="thumb__fill"></span></span>
-        <span class="thumb__img ph" data-asset="G1" style="--ph: var(--slate-500)" aria-hidden="true"></span>
+        <span class="thumb__img ph has-img" data-asset="G1" style="--ph: var(--slate-500)" aria-hidden="true"><img class="ph__img" data-anh="G1" src="assets/img/nho-g1-hero-cat-tu-a1.webp?v=361c26f2" alt="" width="200" height="124" loading="lazy" decoding="async"></span>
         <span class="thumb__num">01</span>
         <span class="thumb__label"><span lang="vi">Đất dạy nghề</span><span lang="en">Taught by the soil</span></span>
       </button></li>
@@ -250,7 +250,7 @@
       </button></li>
       <li><button type="button" class="thumb">
         <span class="thumb__bar"><span class="thumb__fill"></span></span>
-        <span class="thumb__img ph" data-asset="G3" style="--ph: var(--sky-700)" aria-hidden="true"></span>
+        <span class="thumb__img ph has-img is-ai" data-asset="G3" style="--ph: var(--sky-700)" aria-hidden="true"><img class="ph__img" data-anh="G3" src="assets/img/nho-g3-hero-cat-tu-a5.webp?v=0ee16c5a" alt="" width="200" height="124" loading="lazy" decoding="async"><span class="ph__ai" lang="vi">Ảnh minh hoạ</span></span>
         <span class="thumb__num">03</span>
         <span class="thumb__label"><span lang="vi">Một mẻ, một nhịp</span><span lang="en">One batch, one rhythm</span></span>
       </button></li>
@@ -269,7 +269,7 @@
     <div class="journey__layer ph has-img" data-asset="A7" style="--ph: var(--sky-800)"><picture class="ph__img" data-anh="A7"><source media="(max-width: 760px)" srcset="assets/img/a7-vuon-mua-mua-qua-xanh-tren-canh-m.webp?v=351d403f" width="990" height="1980"><img src="assets/img/a7-vuon-mua-mua-qua-xanh-tren-canh.webp?v=d01562ff" alt="Vườn mùa mưa, quả xanh trên cành" width="2052" height="1782" loading="lazy" decoding="async"></picture><span class="ph__label tam"><span lang="vi">Ảnh nền tạm: vườn mùa mưa, quả xanh trên cành</span><span lang="en">Background placeholder: the orchard in the rainy season</span></span></div>
     <div class="journey__layer ph has-img" data-asset="A8" style="--ph: var(--sky-600)"><picture class="ph__img" data-anh="A8"><source media="(max-width: 760px)" srcset="assets/img/a8-nguoi-nha-hai-qua-giua-vuon-m.webp?v=38747e58" width="1200" height="2400"><img src="assets/img/a8-nguoi-nha-hai-qua-giua-vuon.webp?v=04d69c76" alt="Tay người nhà hái giữa vườn" width="2304" height="2000" loading="lazy" decoding="async"></picture><span class="ph__label tam"><span lang="vi">Ảnh nền tạm: tay người nhà hái giữa vườn</span><span lang="en">Background placeholder: family hands picking in the orchard</span></span></div>
     <div class="journey__layer ph has-img" data-asset="A9" style="--ph: var(--sky-400)"><picture class="ph__img" data-anh="A9"><source media="(max-width: 760px)" srcset="assets/img/a9-san-phoi-day-qua-ruc-nang-m.webp?v=e2cfcef9" width="1200" height="2400"><img src="assets/img/a9-san-phoi-day-qua-ruc-nang.webp?v=77efe2cf" alt="Sân phơi rực nắng, đầy quả" width="2304" height="2000" loading="lazy" decoding="async"></picture><span class="ph__label tam"><span lang="vi">Ảnh nền tạm: sân phơi rực nắng, đầy quả</span><span lang="en">Background placeholder: the drying yard glowing in the sun</span></span></div>
-    <div class="journey__layer ph" data-asset="A10" style="--ph: var(--sky-800)"><span class="ph__label tam"><span lang="vi">Ảnh nền tạm: góc xưởng rang của nhà</span><span lang="en">Background placeholder: a corner of the family roastery</span></span></div>
+    <div class="journey__layer ph has-img is-ai" data-asset="A10" style="--ph: var(--sky-800)"><picture class="ph__img" data-anh="A10"><source media="(max-width: 760px)" srcset="assets/img/a10-goc-xuong-rang-cua-nha-m.webp?v=ae2b1293" width="756" height="1512"><img src="assets/img/a10-goc-xuong-rang-cua-nha.webp?v=4e4d084c" alt="Góc xưởng rang của nhà" width="1741" height="1512" loading="lazy" decoding="async"></picture><span class="ph__ai" lang="vi">Ảnh minh hoạ</span><span class="ph__label tam"><span lang="vi">Ảnh nền tạm: góc xưởng rang của nhà</span><span lang="en">Background placeholder: a corner of the family roastery</span></span></div>
   </div>
 
 
@@ -509,10 +509,10 @@
         <p class="story__lead"><span lang="vi">Ông Nguyễn Bá Cao di cư vào Nam năm 1954, định cư ở vùng Đắk Mil. Sau đó ông làm nông ở Đức Lập, làm thêm các món thủ công và học nghề cà phê ở đó. Từ năm 1997, con cháu giữ nghề rang bằng tay. Khoảng năm 2012–2013, gia đình mở nông trại trên đất Đức An.</span><span lang="en">Nguyễn Bá Cao migrated South in 1954 and settled in the Đắk Mil area. He later worked the land at Đức Lập, made handcrafted goods, and learned the coffee trade there. Since 1997, his children have roasted by hand. Around 2012–2013, the family opened a farm on the land of Đức An.</span></p>
       </div>
       <figure class="memo memo--portrait" data-depth="0.03" style="--x: 50.00%; --y: 5.95%; --w: 11.5; --r: 2deg; --d: 3">
-        <div class="memo__float"><div class="memo__img ph ph--sepia" data-asset="B1"><span class="ph__label tam"><span lang="vi">Chân dung ông Nguyễn Bá Cao (1930–2009)</span><span lang="en">Portrait of Nguyễn Bá Cao (1930–2009)</span></span></div></div>
+        <div class="memo__float"><div class="memo__img ph ph--sepia has-img" data-asset="B1"><img class="ph__img" data-anh="B1" src="assets/img/b1-chan-dung-ong-nguyen-ba-cao-1930.webp?v=5cdbb44b" alt="Chân dung ông Nguyễn Bá Cao (1930–2009)" width="540" height="675" loading="lazy" decoding="async"><span class="ph__label tam"><span lang="vi">Chân dung ông Nguyễn Bá Cao (1930–2009)</span><span lang="en">Portrait of Nguyễn Bá Cao (1930–2009)</span></span></div></div>
       </figure>
       <figure class="memo memo--l" tabindex="0" data-i="0" data-depth="0.04" style="--x: 25.24%; --y: 17.27%; --w: 12.5; --r: -5deg; --d: 0">
-        <div class="memo__float"><div class="memo__img ph ph--sepia" data-asset="B2" style="aspect-ratio: 4 / 5"><span class="ph__label tam"><span lang="vi">Ông Cao thời trẻ</span><span lang="en">Mr. Cao as a young man</span></span></div></div>
+        <div class="memo__float"><div class="memo__img ph ph--sepia has-img is-ai" data-asset="B2" style="aspect-ratio: 4 / 5"><img class="ph__img" data-anh="B2" src="assets/img/b2-ong-cao-thoi-tre.webp?v=b5edfdf4" alt="Ông Cao thời trẻ" width="741" height="926" loading="lazy" decoding="async"><span class="ph__ai" lang="vi">Ảnh minh hoạ</span><span class="ph__label tam"><span lang="vi">Ông Cao thời trẻ</span><span lang="en">Mr. Cao as a young man</span></span></div></div>
         <figcaption class="memo__tag lg"><b><span lang="vi">1954</span><span lang="en">1954</span></b><span class="tam"><span lang="vi">Di cư vào Nam</span><span lang="en">Moving South</span></span></figcaption>
       </figure>
       <figure class="memo memo--r" tabindex="0" data-i="1" data-depth="-0.03" style="--x: 74.76%; --y: 17.27%; --w: 11.5; --r: 4deg; --d: 1">
@@ -520,7 +520,7 @@
         <figcaption class="memo__tag lg"><b><span lang="vi">Đắk Mil</span><span lang="en">Đắk Mil</span></b><span class="tam"><span lang="vi">Nơi gia đình định cư</span><span lang="en">Where the family settled</span></span></figcaption>
       </figure>
       <figure class="memo memo--r" tabindex="0" data-i="2" data-depth="0.05" style="--x: 86.98%; --y: 51.54%; --w: 13.5; --r: 3deg; --d: 2">
-        <div class="memo__float"><div class="memo__img ph ph--sepia" data-asset="B4" style="aspect-ratio: 5 / 4"><span class="ph__label tam"><span lang="vi">Ông Cao thuở làm nông ở Đức Lập</span><span lang="en">Mr. Cao in his years at Đức Lập</span></span></div></div>
+        <div class="memo__float"><div class="memo__img ph ph--sepia has-img is-ai" data-asset="B4" style="aspect-ratio: 5 / 4"><img class="ph__img" data-anh="B4" src="assets/img/b4-ong-cao-thuo-lam-nong-o-duc.webp?v=ff8f07bb" alt="Ông Cao thuở làm nông ở Đức Lập" width="1000" height="1250" loading="lazy" decoding="async"><span class="ph__ai" lang="vi">Ảnh minh hoạ</span><span class="ph__label tam"><span lang="vi">Ông Cao thuở làm nông ở Đức Lập</span><span lang="en">Mr. Cao in his years at Đức Lập</span></span></div></div>
         <figcaption class="memo__tag lg"><b><span lang="vi">Đức Lập</span><span lang="en">Đức Lập</span></b><span class="tam"><span lang="vi">Làm nông, học nghề cà phê</span><span lang="en">Farming, learning coffee</span></span></figcaption>
       </figure>
       <figure class="memo memo--r" tabindex="0" data-i="3" data-depth="-0.04" style="--x: 73.78%; --y: 83.74%; --w: 10; --r: -4deg; --d: 3">
@@ -528,11 +528,11 @@
         <figcaption class="memo__tag lg"><b><span lang="vi">1997</span><span lang="en">1997</span></b><span class="tam"><span lang="vi">Giữ nghề rang bằng tay</span><span lang="en">Roasting by hand</span></span></figcaption>
       </figure>
       <figure class="memo memo--l" tabindex="0" data-i="4" data-depth="0.03" style="--x: 26.22%; --y: 83.74%; --w: 12.5; --r: 5deg; --d: 4">
-        <div class="memo__float"><div class="memo__img ph ph--sepia" data-asset="B6" style="aspect-ratio: 4 / 3"><span class="ph__label tam"><span lang="vi">Nhà mình năm 1997</span><span lang="en">The family in 1997</span></span></div></div>
+        <div class="memo__float"><div class="memo__img ph ph--sepia has-img is-ai" data-asset="B6" style="aspect-ratio: 4 / 3"><img class="ph__img" data-anh="B6" src="assets/img/b6-nha-minh-nam-1997.webp?v=5792b2f1" alt="Nhà mình năm 1997" width="1400" height="1050" loading="lazy" decoding="async"><span class="ph__ai" lang="vi">Ảnh minh hoạ</span><span class="ph__label tam"><span lang="vi">Nhà mình năm 1997</span><span lang="en">The family in 1997</span></span></div></div>
         <figcaption class="memo__tag lg"><b><span lang="vi">1997</span><span lang="en">1997</span></b><span class="tam"><span lang="vi">Cả nhà cùng làm</span><span lang="en">The whole family at work</span></span></figcaption>
       </figure>
       <figure class="memo memo--l" tabindex="0" data-i="5" data-depth="0.02" style="--x: 13.02%; --y: 51.54%; --w: 11; --r: -3deg; --d: 5">
-        <div class="memo__float"><div class="memo__img ph ph--leaf" data-asset="B7" style="aspect-ratio: 4 / 5"><span class="ph__label tam"><span lang="vi">Những hàng cà phê đầu tiên ở Đức An</span><span lang="en">The first coffee rows at Đức An</span></span></div></div>
+        <div class="memo__float"><div class="memo__img ph ph--leaf has-img" data-asset="B7" style="aspect-ratio: 4 / 5"><img class="ph__img" data-anh="B7" src="assets/img/b7-nhung-hang-ca-phe-dau-tien-o.webp?v=89b15f1d" alt="Những hàng cà phê đầu tiên ở Đức An" width="1400" height="1050" loading="lazy" decoding="async"><span class="ph__label tam"><span lang="vi">Những hàng cà phê đầu tiên ở Đức An</span><span lang="en">The first coffee rows at Đức An</span></span></div></div>
         <figcaption class="memo__tag lg"><b><span lang="vi">2012–2013</span><span lang="en">2012–2013</span></b><span class="tam"><span lang="vi">Mở nông trại ở Đức An</span><span lang="en">Opening the farm at Đức An</span></span></figcaption>
       </figure>
     </div>
@@ -594,7 +594,7 @@
           </div>
         </div>
         <div class="place__body">
-          <div class="place__img lg"><div class="ph" data-asset="C2" style="--ph: var(--slate-500)"><span class="ph__label tam"><span lang="vi">Cửa hàng đang được xây</span><span lang="en">The shop under construction</span></span></div></div>
+          <div class="place__img lg"><div class="ph has-img" data-asset="C2" style="--ph: var(--slate-500)"><img class="ph__img" data-anh="C2" src="assets/img/c2-cua-hang-dang-duoc-xay.webp?v=484d4a8e" alt="Cửa hàng đang được xây" width="1400" height="1000" loading="lazy" decoding="async"><span class="ph__label tam"><span lang="vi">Cửa hàng đang được xây</span><span lang="en">The shop under construction</span></span></div></div>
           <dl class="place__info">
             <dt><span lang="vi">Địa chỉ</span><span lang="en">Address</span></dt><dd class="tam"><span lang="vi">Số __, đường __, phường __, TP. Hồ Chí Minh</span><span lang="en">No. __, __ Street, __ Ward, Ho Chi Minh City</span></dd>
             <dt><span lang="vi">Mở cửa</span><span lang="en">Hours</span></dt><dd><span lang="vi">Dự kiến khai trương giữa năm 2027</span><span lang="en">Opening expected mid-2027</span></dd>
@@ -757,7 +757,7 @@
   <!-- Màn cuối (học footer của Delta): nền nông trại đứng yên, câu slogan lớn ở giữa;
        cuộn tiếp thì thẻ kính lớn trượt lên phủ qua, chứa toàn bộ thông tin footer -->
   <div class="footer__pre" id="footerPre">
-    <div class="footer__bg has-img" data-asset="A16" aria-hidden="true"><picture class="ph__img" data-anh="A16"><source media="(max-width: 760px)" srcset="assets/img/a16-vuon-ca-phe-rung-lanh-luc-sang-m.webp?v=1172e33b" width="1080" height="1920"><img src="assets/img/a16-vuon-ca-phe-rung-lanh-luc-sang.webp?v=da86a137" alt="" width="2592" height="1458" loading="lazy" decoding="async"></picture><span class="ph__label tam"><span lang="vi">Ảnh hoặc video tạm: vườn cà phê Rừng Lạnh lúc sáng sớm</span><span lang="en">Placeholder photo or video: Rừng Lạnh orchard at dawn</span></span></div>
+    <div class="footer__bg has-img" data-asset="A16" aria-hidden="true"><picture class="ph__img" data-anh="A16"><source media="(max-width: 760px)" srcset="assets/img/a16-vuon-ca-phe-rung-lanh-luc-sang-m.webp?v=3a6a8a3c" width="1080" height="1920"><img src="assets/img/a16-vuon-ca-phe-rung-lanh-luc-sang.webp?v=ad0bb914" alt="" width="2592" height="1458" loading="lazy" decoding="async"></picture><span class="ph__label tam"><span lang="vi">Ảnh hoặc video tạm: vườn cà phê Rừng Lạnh lúc sáng sớm</span><span lang="en">Placeholder photo or video: Rừng Lạnh orchard at dawn</span></span></div>
     <div class="footer__hero" id="footerHero">
       <p class="footer__kicker"><span lang="vi">Nông trại Rừng Lạnh · Đức An</span><span lang="en">Rừng Lạnh Farm · Đức An</span></p>
       <p class="footer__slogan">
@@ -853,7 +853,7 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="assets/img/anh.js?v=af4c81ed"></script>
+<script src="assets/img/anh.js?v=e7ed174e"></script>
 <script src="assets/main.js?v=107"></script>
 </body>
 </html>

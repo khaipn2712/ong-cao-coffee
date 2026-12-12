@@ -69,6 +69,7 @@ Mỗi ảnh có một **mã** (A1, B3, D2-1, E1-N…) ghi trong `quan-ly-anh.xls
 |---|---|
 | `A1.jpg`, `A1-ban-chon.jpg` | Ảnh cho A1 |
 | `A1-m.jpg` | Bản riêng cho điện thoại. Không có thì lệnh tự cắt giữa ảnh chính |
+| `A1-x30.jpg`, `A1-x30-y40.jpg` | Điểm cắt: tâm khung ở 30% chiều ngang (và 40% chiều dọc), tính từ mép trái và mép trên. Dùng khi chủ thể không ở giữa ảnh, áp dụng cho cả bản chính lẫn bản điện thoại tự cắt. Không ghi thì cắt từ giữa |
 | `A2-ai.png` | Ảnh tạo bằng AI: trang tự ghi "Ảnh minh hoạ" ở góc ảnh |
 | `E1-N.png` | Ảnh sản phẩm tách nền, giữ nền trong suốt |
 
@@ -85,8 +86,8 @@ python3 cong-cu/dua-anh-vao-web.py
 ```
 
 Lệnh này:
-1. Xoá logo AI ở góc dưới phải nếu có (dấu sao 4 cánh màu trắng của ảnh tạo bằng Gemini): lệnh tìm logo theo hình dạng và màu, lấp bằng mảng nền bên cạnh, ghi "Đã xoá logo AI ở góc dưới phải" vào cột Cảnh báo. Ảnh không có logo được dùng thẳng, không đổi gì. Màn hình báo từng ảnh: `✦ … có logo …, đã xoá trước khi dùng` hoặc `· … không có logo, dùng thẳng`. Ảnh gốc còn logo vẫn được lưu trong `anh-moi/da-xu-ly/`.
-2. Cắt ảnh từ giữa và thu về đúng kích thước trong Excel, nén WebP. Nếu ảnh vượt giới hạn dung lượng, lệnh hạ chất lượng tới 55; vẫn nặng (ảnh nhiều chi tiết như sân phơi, tán lá) thì khử nhiễu nhẹ và thu nhỏ tối đa còn 80% kích thước, ghi lại trong cột Cảnh báo. Ảnh vẫn vượt sau đó được giữ ở bản nhẹ nhất và báo lại.
+1. Xoá logo AI ở góc dưới phải nếu có (dấu sao 4 cánh màu trắng của ảnh tạo bằng Gemini). Logo Gemini luôn nằm ở cùng chỗ: tâm cách mép phải và mép dưới 1/6 cạnh ngắn của ảnh, rộng khoảng 1/15 cạnh ngắn, với ảnh ngang, dọc hay vuông. Lệnh so độ sáng ngay trong và ngay ngoài viền sao ở chỗ đó để biết có logo không. Logo nhạt thì tách lớp trắng ra, giữ nguyên vân nền; logo đậm thì vá bằng mảng nền bên cạnh theo đúng hình sao. Ảnh đã bị cắt lệch thì lệnh dò logo theo hình và màu trong góc dưới phải. Có logo: ghi "Đã xoá logo AI ở góc dưới phải" vào cột Cảnh báo. Ảnh không có logo được dùng thẳng, không đổi gì. Màn hình báo từng ảnh: `✦ … có logo …, đã xoá trước khi dùng` hoặc `· … không có logo, dùng thẳng`. Ảnh gốc còn logo vẫn được lưu trong `anh-moi/da-xu-ly/`.
+2. Cắt ảnh (từ giữa, hoặc quanh điểm cắt ghi trong tên file) và thu về đúng kích thước trong Excel, nén WebP. Nếu ảnh vượt giới hạn dung lượng, lệnh hạ chất lượng tới 55; vẫn nặng (ảnh nhiều chi tiết như sân phơi, tán lá) thì khử nhiễu nhẹ và thu nhỏ tối đa còn 80% kích thước, ghi lại trong cột Cảnh báo. Ảnh vẫn vượt sau đó được giữ ở bản nhẹ nhất và báo lại.
 3. Tự cắt các ảnh nhỏ nhóm G từ ảnh gốc của chúng, ví dụ G1 từ A1.
 4. Chèn ảnh vào mọi chỗ mang mã đó trên 7 trang. Chỗ ghi "dùng lại ảnh" trong Excel (ví dụ C6 dùng C4) tự lấy ảnh kia.
 5. Ghi vào `quan-ly-anh.xlsx`:

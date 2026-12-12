@@ -1,4 +1,45 @@
 {
+ "A1": {
+  "ai": false,
+  "at": "2026-12-12 18:01",
+  "file": "a1-ong-cao-anh-cu-ben-cac-chau.webp",
+  "h": 1600,
+  "kb": 335,
+  "m": "a1-ong-cao-anh-cu-ben-cac-chau-m.webp",
+  "m_src": "(tự cắt)",
+  "mh": 2160,
+  "mkb": 325,
+  "mv": "f4296358",
+  "mw": 1080,
+  "src": "a1-x37-y45-DSCF1318.JPG",
+  "v": "3c590372",
+  "w": 2880,
+  "warn": [
+   "Bản điện thoại tự cắt quanh điểm x37 y45"
+  ]
+ },
+ "A10": {
+  "ai": true,
+  "at": "2026-12-12 18:01",
+  "file": "a10-goc-xuong-rang-cua-nha.webp",
+  "h": 1512,
+  "kb": 143,
+  "m": "a10-goc-xuong-rang-cua-nha-m.webp",
+  "m_src": "(tự cắt)",
+  "mh": 1512,
+  "mkb": 79,
+  "mv": "ae2b1293",
+  "mw": 756,
+  "src": "a10-x72-Roaster_operating_in_coffee_shop_65b2707b_2K.png",
+  "v": "4e4d084c",
+  "w": 1741,
+  "warn": [
+   "Đã xoá logo AI ở góc dưới phải",
+   "Ảnh nhỏ hơn yêu cầu 2880×2500",
+   "Bản điện thoại tự cắt quanh điểm x72 y50",
+   "Ảnh AI: trang ghi \"Ảnh minh hoạ\""
+  ]
+ },
  "A11": {
   "ai": false,
   "at": "2026-12-07 13:10",
@@ -52,38 +93,41 @@
  },
  "A14": {
   "ai": false,
-  "at": "2026-12-07 23:33",
+  "at": "2026-12-12 18:01",
   "file": "a14-san-phoi-luc-binh-minh.webp",
   "h": 1320,
-  "kb": 335,
+  "kb": 347,
   "m": "a14-san-phoi-luc-binh-minh-m.webp",
-  "m_src": "A14-m.jpg",
+  "m_src": "(tự cắt)",
   "mh": 1920,
-  "mkb": 242,
-  "mv": "691019f8",
+  "mkb": 265,
+  "mv": "1e42ea0b",
   "mw": 1080,
-  "src": "A14.jpg",
-  "v": "fbe3b69e",
+  "src": "a14-x40-DSCF1349.JPG",
+  "v": "4091af00",
   "w": 2400,
-  "warn": []
+  "warn": [
+   "Bản điện thoại tự cắt quanh điểm x40 y50"
+  ]
  },
  "A16": {
   "ai": false,
-  "at": "2026-12-07 23:33",
+  "at": "2026-12-12 18:02",
   "file": "a16-vuon-ca-phe-rung-lanh-luc-sang.webp",
   "h": 1458,
-  "kb": 338,
+  "kb": 349,
   "m": "a16-vuon-ca-phe-rung-lanh-luc-sang-m.webp",
-  "m_src": "A16-m.jpg",
+  "m_src": "(tự cắt)",
   "mh": 1920,
-  "mkb": 349,
-  "mv": "1172e33b",
+  "mkb": 336,
+  "mv": "3a6a8a3c",
   "mw": 1080,
-  "src": "A16.jpg",
-  "v": "da86a137",
+  "src": "a16-DSCF1316.JPG",
+  "v": "ad0bb914",
   "w": 2592,
   "warn": [
-   "Thu nhỏ còn 2592×1458 (90%) cho vừa dung lượng"
+   "Thu nhỏ còn 2592×1458 (90%) cho vừa dung lượng",
+   "Bản điện thoại tự cắt từ giữa ảnh, nên xem lại"
   ]
  },
  "A2": {
@@ -140,6 +184,28 @@
   "v": "5d00a8eb",
   "w": 2880,
   "warn": []
+ },
+ "A5": {
+  "ai": true,
+  "at": "2026-12-12 18:02",
+  "file": "a5-doi-tay-dao-hat-trong-me-rang.webp",
+  "h": 1493,
+  "kb": 278,
+  "m": "a5-doi-tay-dao-hat-trong-me-rang-m.webp",
+  "m_src": "(tự cắt)",
+  "mh": 1512,
+  "mkb": 69,
+  "mv": "128a30d5",
+  "mw": 756,
+  "src": "a5-x60-Enhancing_clarity_and_restoring_…_12882061_2K.png",
+  "v": "b6963b6e",
+  "w": 2688,
+  "warn": [
+   "Đã xoá logo AI ở góc dưới phải",
+   "Ảnh nhỏ hơn yêu cầu 2880×1600",
+   "Bản điện thoại tự cắt quanh điểm x60 y50",
+   "Ảnh AI: trang ghi \"Ảnh minh hoạ\""
+  ]
  },
  "A6": {
   "ai": false,
@@ -221,6 +287,86 @@
    "463KB, vượt giới hạn 350KB"
   ]
  },
+ "B1": {
+  "ai": false,
+  "at": "2026-12-12 18:01",
+  "file": "b1-chan-dung-ong-nguyen-ba-cao-1930.webp",
+  "h": 675,
+  "kb": 31,
+  "src": "B1-IMG_9799.JPG",
+  "v": "5cdbb44b",
+  "w": 540,
+  "warn": [
+   "Ảnh nhỏ hơn yêu cầu 1200×1500"
+  ]
+ },
+ "B10": {
+  "ai": true,
+  "at": "2026-12-12 18:02",
+  "file": "b10-vung-dak-mil-nhung-nam-dau.webp",
+  "h": 1050,
+  "kb": 173,
+  "src": "b10-image.png_617c71b3_2K.png",
+  "v": "34c0448a",
+  "w": 1400,
+  "warn": [
+   "Đã xoá logo AI ở góc dưới phải",
+   "Ảnh AI: trang ghi \"Ảnh minh hoạ\""
+  ]
+ },
+ "B2": {
+  "ai": true,
+  "at": "2026-12-12 18:01",
+  "file": "b2-ong-cao-thoi-tre.webp",
+  "h": 926,
+  "kb": 34,
+  "src": "B2-IMG_9800.JPG",
+  "v": "b5edfdf4",
+  "w": 741,
+  "warn": [
+   "Ảnh nhỏ hơn yêu cầu 1000×1250",
+   "Ảnh AI: trang ghi \"Ảnh minh hoạ\""
+  ]
+ },
+ "B4": {
+  "ai": true,
+  "at": "2026-12-12 18:02",
+  "file": "b4-ong-cao-thuo-lam-nong-o-duc.webp",
+  "h": 1250,
+  "kb": 98,
+  "src": "b4-image.png_12815469_2K.png",
+  "v": "ff8f07bb",
+  "w": 1000,
+  "warn": [
+   "Đã xoá logo AI ở góc dưới phải",
+   "Ảnh AI: trang ghi \"Ảnh minh hoạ\""
+  ]
+ },
+ "B6": {
+  "ai": true,
+  "at": "2026-12-12 18:02",
+  "file": "b6-nha-minh-nam-1997.webp",
+  "h": 1050,
+  "kb": 129,
+  "src": "b6-y45-73884AFA-49EF-4D4A-ABA5-B7E72BB9179C.jpeg_2789db18_2K.png",
+  "v": "5792b2f1",
+  "w": 1400,
+  "warn": [
+   "Đã xoá logo AI ở góc dưới phải",
+   "Ảnh AI: trang ghi \"Ảnh minh hoạ\""
+  ]
+ },
+ "B7": {
+  "ai": false,
+  "at": "2026-12-12 18:01",
+  "file": "b7-nhung-hang-ca-phe-dau-tien-o.webp",
+  "h": 1050,
+  "kb": 173,
+  "src": "B7-y62-DSCF1303.JPG",
+  "v": "89b15f1d",
+  "w": 1400,
+  "warn": []
+ },
  "C1": {
   "ai": false,
   "at": "2026-12-07 13:11",
@@ -243,6 +389,17 @@
   "w": 1000,
   "warn": []
  },
+ "C2": {
+  "ai": false,
+  "at": "2026-12-12 18:02",
+  "file": "c2-cua-hang-dang-duoc-xay.webp",
+  "h": 1000,
+  "kb": 173,
+  "src": "c2-IMG_9786.jpeg",
+  "v": "484d4a8e",
+  "w": 1400,
+  "warn": []
+ },
  "C5": {
   "ai": false,
   "at": "2026-12-07 13:11",
@@ -253,6 +410,20 @@
   "v": "9fb6aa29",
   "w": 800,
   "warn": []
+ },
+ "C8": {
+  "ai": true,
+  "at": "2026-12-12 18:02",
+  "file": "c8-phin-nhom-tren-ban.webp",
+  "h": 800,
+  "kb": 40,
+  "src": "c8-Vietnamese_phin_dripping_coffee_d54bab96_2K.png",
+  "v": "f88a968b",
+  "w": 800,
+  "warn": [
+   "Đã xoá logo AI ở góc dưới phải",
+   "Ảnh AI: trang ghi \"Ảnh minh hoạ\""
+  ]
  },
  "D1-1": {
   "ai": false,
@@ -344,6 +515,20 @@
   "w": 1200,
   "warn": []
  },
+ "G1": {
+  "ai": false,
+  "at": "2026-12-12 18:02",
+  "file": "nho-g1-hero-cat-tu-a1.webp",
+  "from": "A1",
+  "from_v": "3c590372",
+  "h": 124,
+  "kb": 9,
+  "v": "361c26f2",
+  "w": 200,
+  "warn": [
+   "Tự cắt từ A1, nên xem lại chỗ cắt"
+  ]
+ },
  "G10": {
   "ai": false,
   "at": "2026-12-07 23:35",
@@ -356,6 +541,20 @@
   "w": 240,
   "warn": [
    "Tự cắt từ F3, nên xem lại chỗ cắt"
+  ]
+ },
+ "G11": {
+  "ai": true,
+  "at": "2026-12-12 18:02",
+  "file": "nho-g11-ong-cao-thuo-lam-nong.webp",
+  "from": "B4",
+  "from_v": "ff8f07bb",
+  "h": 480,
+  "kb": 22,
+  "v": "51a41347",
+  "w": 400,
+  "warn": [
+   "Tự cắt từ B4, nên xem lại chỗ cắt"
   ]
  },
  "G12": {
@@ -386,6 +585,20 @@
    "Tự cắt từ A2, nên xem lại chỗ cắt"
   ]
  },
+ "G3": {
+  "ai": true,
+  "at": "2026-12-12 18:02",
+  "file": "nho-g3-hero-cat-tu-a5.webp",
+  "from": "A5",
+  "from_v": "b6963b6e",
+  "h": 124,
+  "kb": 6,
+  "v": "0ee16c5a",
+  "w": 200,
+  "warn": [
+   "Tự cắt từ A5, nên xem lại chỗ cắt"
+  ]
+ },
  "G4": {
   "ai": false,
   "at": "2026-12-07 23:35",
@@ -398,6 +611,34 @@
   "w": 400,
   "warn": [
    "Tự cắt từ A8, nên xem lại chỗ cắt"
+  ]
+ },
+ "G5": {
+  "ai": false,
+  "at": "2026-12-12 18:02",
+  "file": "nho-g5-cua-hang.webp",
+  "from": "C2",
+  "from_v": "484d4a8e",
+  "h": 236,
+  "kb": 23,
+  "v": "ccb3c821",
+  "w": 400,
+  "warn": [
+   "Tự cắt từ C2, nên xem lại chỗ cắt"
+  ]
+ },
+ "G7": {
+  "ai": false,
+  "at": "2026-12-12 18:02",
+  "file": "nho-g7-chuyen-ong-cao.webp",
+  "from": "B1",
+  "from_v": "5cdbb44b",
+  "h": 250,
+  "kb": 8,
+  "v": "4cf043d9",
+  "w": 220,
+  "warn": [
+   "Tự cắt từ B1, nên xem lại chỗ cắt"
   ]
  },
  "G8": {
