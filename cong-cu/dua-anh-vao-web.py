@@ -14,7 +14,8 @@ Quy tắc tên file trong anh-moi/:
 
 Lệnh này:
     1. đọc yêu cầu từng ảnh trong quan-ly-anh.xlsx (sheet Danh sách),
-    2. cắt và thu ảnh về đúng kích thước, nén WebP trong giới hạn dung lượng,
+    2. xoá logo AI (sao 4 cánh) ở góc dưới phải nếu có,
+       cắt và thu ảnh về đúng kích thước, nén WebP trong giới hạn dung lượng,
     3. tự cắt các ảnh nhỏ (nhóm G) từ ảnh gốc của chúng,
     4. chèn ảnh vào mọi chỗ có data-asset="<mã>" trong 7 trang HTML,
     5. ghi trạng thái, tên file, dung lượng vào quan-ly-anh.xlsx,
@@ -36,7 +37,7 @@ MOBILE_MAX = 760  # khớp với điểm ngắt điện thoại của trang
 PENDING = os.path.join(INBOX, '.cho-ghi-excel.json')  # nhật ký chờ ghi khi Excel đang mở
 
 try:
-    from PIL import Image, ImageFilter, ImageOps
+    from PIL import Image, ImageChops, ImageFilter, ImageOps, ImageStat
     from openpyxl import load_workbook
 except ImportError:
     sys.exit('Thiếu thư viện. Chạy một lần:\n  python3 -m pip install --user pillow openpyxl')
@@ -120,6 +121,153 @@ def contain(im, w, h):
     return out
 
 
+# ---------- Xoá logo AI ở góc dưới phải ----------
+# Ảnh tạo bằng Gemini có logo sao 4 cánh màu trắng ở góc dưới phải. Lệnh tìm logo theo
+# hình dạng (sao 4 cánh) và màu (trắng, làm sáng đều 3 kênh), rồi lấp bằng mảng nền bên
+# cạnh khớp nhất. Ảnh không có logo được giữ nguyên.
+def find_logo(im):
+    """Trả về (x0, y0, x1, y1, mặt nạ L cỡ vùng) của logo, hoặc None nếu không thấy."""
+    W, H = im.size
+    # Vùng tìm: góc dưới phải
+    rx0, ry0, rx1, ry1 = int(W * .70), int(H * .60), W, H
+    reg = im.crop((rx0, ry0, rx1, ry1)).convert('L')
+    # Thu nhỏ để chạy nhanh, giữ logo khoảng 30–50px
+    k = max(1, round(W / 1400))
+    small = reg.resize((reg.width // k, reg.height // k), Image.BILINEAR)
+    sw = small.width
+    bg = small.filter(ImageFilter.GaussianBlur(max(6, W // k // 60)))
+    diff = ImageChops.subtract(small, bg)
+    best = None
+    for thr in (40, 30, 22, 15):
+        mask = diff.point(lambda v: 255 if v > thr else 0)
+        mask = mask.filter(ImageFilter.MinFilter(3)).filter(ImageFilter.MaxFilter(3))
+        for comp in components(mask):
+            x0, y0, x1, y1, n = comp
+            w, h = x1 - x0, y1 - y0
+            s = max(w, h)
+            if not (W / k * .02 <= s <= W / k * .07):
+                continue
+            if not (.75 <= w / max(h, 1) <= 1.33):
+                continue
+            fill = n / (w * h)
+            if not (.30 <= fill <= .70):  # sao 4 cánh lấp khoảng 40–55% khung
+                continue
+            if not star_shape(mask.crop((x0, y0, x1, y1))):
+                continue
+            if not neutral(im, (rx0 + x0 * k, ry0 + y0 * k, rx0 + x1 * k, ry0 + y1 * k)):
+                continue
+            cx, cy = rx0 + (x0 + x1) / 2 * k, ry0 + (y0 + y1) / 2 * k
+            score = abs(cx - W * .907) + abs(cy - H * .833)
+            if best is None or score < best[0]:
+                best = (score, x0, y0, x1, y1)
+        if best:
+            break
+    if not best:
+        return None
+    _, x0, y0, x1, y1 = best
+    s = max(x1 - x0, y1 - y0)
+    pad = max(2, s // 6)
+    box = (rx0 + (x0 - pad) * k, ry0 + (y0 - pad) * k, rx0 + (x1 + pad) * k, ry0 + (y1 + pad) * k)
+    return box
+
+
+def star_shape(m):
+    """Sao 4 cánh: ô giữa gần như đặc, 4 góc khung gần như trống."""
+    w, h = m.size
+    q = lambda box: ImageStat.Stat(m.crop(box)).mean[0] / 255
+    cw, ch = max(1, w // 4), max(1, h // 4)
+    centre = q((w // 2 - cw // 2, h // 2 - ch // 2, w // 2 + cw // 2 + 1, h // 2 + ch // 2 + 1))
+    corners = [q((0, 0, cw, ch)), q((w - cw, 0, w, ch)), q((0, h - ch, cw, h)), q((w - cw, h - ch, w, h))]
+    return centre > .85 and max(corners) < .15
+
+
+def neutral(im, box):
+    """Logo trắng làm sáng đều 3 kênh màu so với vành xung quanh (lá xanh, quả đỏ thì không)."""
+    x0, y0, x1, y1 = [int(v) for v in box]
+    w, h = x1 - x0, y1 - y0
+    rgb = im.convert('RGB')
+    inner = rgb.crop((x0 + w * 3 // 8, y0 + h * 3 // 8, x1 - w * 3 // 8, y1 - h * 3 // 8))
+    outer = rgb.crop((x0 - w // 2, y0 - h // 2, x1 + w // 2, y1 + h // 2))
+    ring = Image.new('L', outer.size, 255)
+    ring.paste(0, (w // 4, h // 4, outer.width - w // 4, outer.height - h // 4))
+    a = ImageStat.Stat(inner).mean
+    b = ImageStat.Stat(outer, ring).mean
+    d = [a[i] - b[i] for i in range(3)]
+    lift = sum(d) / 3
+    return lift > 12 and max(d) - min(d) < .45 * lift
+
+
+def components(mask):
+    """Tìm các vùng liền nhau (4 hướng) trong ảnh trắng đen nhỏ."""
+    w, h = mask.size
+    px = mask.load()
+    seen = bytearray(w * h)
+    out = []
+    for y in range(h):
+        for x in range(w):
+            if px[x, y] and not seen[y * w + x]:
+                stack = [(x, y)]
+                seen[y * w + x] = 1
+                x0 = x1 = x
+                y0 = y1 = y
+                n = 0
+                while stack:
+                    cx, cy = stack.pop()
+                    n += 1
+                    x0, x1, y0, y1 = min(x0, cx), max(x1, cx), min(y0, cy), max(y1, cy)
+                    for nx, ny in ((cx + 1, cy), (cx - 1, cy), (cx, cy + 1), (cx, cy - 1)):
+                        if 0 <= nx < w and 0 <= ny < h and px[nx, ny] and not seen[ny * w + nx]:
+                            seen[ny * w + nx] = 1
+                            stack.append((nx, ny))
+                if n >= 20:
+                    out.append((x0, y0, x1 + 1, y1 + 1, n))
+    return out
+
+
+def remove_logo(im):
+    """Lấp vùng logo bằng mảng nền bên cạnh khớp nhất, viền hoà mềm. Trả về (ảnh, khung) hoặc (ảnh, None)."""
+    box = find_logo(im)
+    if not box:
+        return im, None
+    W, H = im.size
+    x0, y0, x1, y1 = [int(v) for v in box]
+    s = max(x1 - x0, y1 - y0)
+    ring = s // 3
+    # Vùng so khớp: khung logo mở rộng thêm một vành
+    ox0, oy0, ox1, oy1 = x0 - ring, y0 - ring, x1 + ring, y1 + ring
+    outer_w, outer_h = ox1 - ox0, oy1 - oy0
+    ring_mask = Image.new('L', (outer_w, outer_h), 255)
+    ring_mask.paste(0, (ring, ring, ring + (x1 - x0), ring + (y1 - y0)))
+    rgb = im.convert('RGB')
+    target = rgb.crop((ox0, oy0, ox1, oy1))
+    best = None
+    step = int(s * 1.15)
+    for dx, dy in [(-step, 0), (step, 0), (0, -step), (0, step), (-step, -step), (step, -step),
+                   (-step, step), (step, step), (-2 * step, 0), (0, -2 * step)]:
+        sx0, sy0 = ox0 + dx, oy0 + dy
+        if sx0 < 0 or sy0 < 0 or sx0 + outer_w > W or sy0 + outer_h > H:
+            continue
+        src = rgb.crop((sx0, sy0, sx0 + outer_w, sy0 + outer_h))
+        d = ImageChops.difference(target, src).convert('L')
+        err = ImageStat.Stat(d, ring_mask).mean[0]
+        if best is None or err < best[0]:
+            best = (err, src)
+    if not best:
+        return im, None
+    src = best[1]
+    # Mặt nạ hoà: đặc ở khung logo, mềm dần ra vành
+    feather = Image.new('L', (outer_w, outer_h), 0)
+    feather.paste(255, (ring // 2, ring // 2, outer_w - ring // 2, outer_h - ring // 2))
+    feather = feather.filter(ImageFilter.GaussianBlur(ring / 3))
+    patched = Image.composite(src, target, feather)
+    out = im.copy()
+    if out.mode == 'RGBA':
+        patched = patched.convert('RGBA')
+        patched.putalpha(im.crop((ox0, oy0, ox1, oy1)).getchannel('A'))
+    out.paste(patched, (ox0, oy0))
+    return out, (x0, y0, x1, y1)
+
+
 def save_webp(im, path, kb):
     """Nén WebP chất lượng 80, hạ dần tới 55. Nếu vẫn vượt giới hạn dung lượng
     (ảnh nhiều chi tiết như sân phơi, tán lá, sỏi) thì khử nhiễu nhẹ rồi thu nhỏ
@@ -155,6 +303,18 @@ def open_image(path, keep_alpha):
     if keep_alpha and ('A' in im.getbands() or im.mode == 'P'):
         return im.convert('RGBA')
     return im.convert('RGB')
+
+
+def open_clean(path, keep_alpha, name, notes, dry=False):
+    """Mở ảnh trong anh-moi/, kiểm tra logo sao 4 cánh ở góc dưới phải.
+    Có logo: xoá rồi mới dùng. Không có: dùng thẳng ảnh như cũ."""
+    im, box = remove_logo(open_image(path, keep_alpha))
+    if box:
+        notes.append('Đã xoá logo AI ở góc dưới phải')
+        say('  ✦ %s: có logo sao 4 cánh ở góc dưới phải, %s.' % (name, 'sẽ xoá' if dry else 'đã xoá trước khi dùng'))
+    else:
+        say('  · %s: không có logo, dùng thẳng.' % name)
+    return im
 
 
 def digest(path):
@@ -202,7 +362,8 @@ def process_inbox(specs, manifest, dry):
         sp = specs[id_]
         src = os.path.join(INBOX, f)
         alpha = sp['height_only'] or id_.endswith('-N')
-        im = open_image(src, alpha)
+        warn = []
+        im = open_clean(src, alpha, f, warn, dry)
         if sp['height_only']:
             h = min(sp['h'], im.height)
             out = im.resize((round(im.width * h / im.height), h), Image.LANCZOS)
@@ -210,7 +371,6 @@ def process_inbox(specs, manifest, dry):
             out = fit(im, sp['w'], sp['h'])
         else:
             out = im
-        warn = []
         if out.size != (sp['w'] or out.width, sp['h'] or out.height) and not sp['height_only']:
             warn.append('Ảnh nhỏ hơn yêu cầu %d×%d' % (sp['w'], sp['h']))
             say('  ⚠ %s: ảnh nhỏ hơn yêu cầu %d×%d, chỉ ra được %d×%d.' % (f, sp['w'], sp['h'], *out.size))
@@ -234,7 +394,10 @@ def process_inbox(specs, manifest, dry):
         # Bản điện thoại
         if sp['mw']:
             mf = mobiles.get(id_)
-            mim = open_image(os.path.join(INBOX, mf[0]), alpha) if mf else im
+            mnotes = []
+            mim = open_clean(os.path.join(INBOX, mf[0]), alpha, mf[0], mnotes, dry) if mf else im
+            if mnotes and not any(w.startswith('Đã xoá logo') for w in warn):
+                warn.append(mnotes[0] + ' (bản điện thoại)')
             mout = fit(mim, sp['mw'], sp['mh'])
             mname = sp['fname_m'] or sp['fname'].replace('.webp', '-m.webp')
             entry.update(m=mname, mw=mout.width, mh=mout.height, m_src=mf[0] if mf else '(tự cắt)')
@@ -263,7 +426,7 @@ def process_inbox(specs, manifest, dry):
         if id_ in jobs or id_ not in manifest or not specs[id_]['mw']:
             continue
         sp = specs[id_]
-        mout = fit(open_image(os.path.join(INBOX, f), False), sp['mw'], sp['mh'])
+        mout = fit(open_clean(os.path.join(INBOX, f), False, f, [], dry), sp['mw'], sp['mh'])
         mname = sp['fname_m'] or sp['fname'].replace('.webp', '-m.webp')
         if not dry:
             mpath = os.path.join(IMG_DIR, mname)

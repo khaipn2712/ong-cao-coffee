@@ -88,20 +88,22 @@
  },
  "A2": {
   "ai": false,
-  "at": "2026-12-07 13:10",
+  "at": "2026-12-08 00:37",
   "file": "a2-mam-ca-phe-non-trong-bau-dat.webp",
-  "h": 1600,
-  "kb": 273,
+  "h": 1528,
+  "kb": 179,
   "m": "a2-mam-ca-phe-non-trong-bau-dat-m.webp",
   "m_src": "A2-m.jpg",
-  "mh": 2160,
-  "mkb": 261,
-  "mv": "9a363672",
-  "mw": 1080,
-  "src": "A2.jpg",
-  "v": "ce018497",
-  "w": 2880,
-  "warn": []
+  "mh": 1536,
+  "mkb": 88,
+  "mv": "c3c7ab95",
+  "mw": 768,
+  "src": "A2.jpeg",
+  "v": "82dd86a4",
+  "w": 2752,
+  "warn": [
+   "Ảnh nhỏ hơn yêu cầu 2880×1600"
+  ]
  },
  "A3": {
   "ai": false,
@@ -372,13 +374,13 @@
  },
  "G2": {
   "ai": false,
-  "at": "2026-12-07 13:11",
+  "at": "2026-12-08 00:37",
   "file": "nho-g2-hero-cat-tu-a2.webp",
   "from": "A2",
-  "from_v": "ce018497",
+  "from_v": "82dd86a4",
   "h": 124,
-  "kb": 6,
-  "v": "f944a44a",
+  "kb": 5,
+  "v": "44790bdf",
   "w": 200,
   "warn": [
    "Tự cắt từ A2, nên xem lại chỗ cắt"

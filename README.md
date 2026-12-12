@@ -85,14 +85,15 @@ python3 cong-cu/dua-anh-vao-web.py
 ```
 
 Lệnh này:
-1. Cắt ảnh từ giữa và thu về đúng kích thước trong Excel, nén WebP. Nếu ảnh vượt giới hạn dung lượng, lệnh hạ chất lượng tới 55; vẫn nặng (ảnh nhiều chi tiết như sân phơi, tán lá) thì khử nhiễu nhẹ và thu nhỏ tối đa còn 80% kích thước, ghi lại trong cột Cảnh báo. Ảnh vẫn vượt sau đó được giữ ở bản nhẹ nhất và báo lại.
-2. Tự cắt các ảnh nhỏ nhóm G từ ảnh gốc của chúng, ví dụ G1 từ A1.
-3. Chèn ảnh vào mọi chỗ mang mã đó trên 7 trang. Chỗ ghi "dùng lại ảnh" trong Excel (ví dụ C6 dùng C4) tự lấy ảnh kia.
-4. Ghi vào `quan-ly-anh.xlsx`:
+1. Xoá logo AI ở góc dưới phải nếu có (dấu sao 4 cánh màu trắng của ảnh tạo bằng Gemini): lệnh tìm logo theo hình dạng và màu, lấp bằng mảng nền bên cạnh, ghi "Đã xoá logo AI ở góc dưới phải" vào cột Cảnh báo. Ảnh không có logo được dùng thẳng, không đổi gì. Màn hình báo từng ảnh: `✦ … có logo …, đã xoá trước khi dùng` hoặc `· … không có logo, dùng thẳng`. Ảnh gốc còn logo vẫn được lưu trong `anh-moi/da-xu-ly/`.
+2. Cắt ảnh từ giữa và thu về đúng kích thước trong Excel, nén WebP. Nếu ảnh vượt giới hạn dung lượng, lệnh hạ chất lượng tới 55; vẫn nặng (ảnh nhiều chi tiết như sân phơi, tán lá) thì khử nhiễu nhẹ và thu nhỏ tối đa còn 80% kích thước, ghi lại trong cột Cảnh báo. Ảnh vẫn vượt sau đó được giữ ở bản nhẹ nhất và báo lại.
+3. Tự cắt các ảnh nhỏ nhóm G từ ảnh gốc của chúng, ví dụ G1 từ A1.
+4. Chèn ảnh vào mọi chỗ mang mã đó trên 7 trang. Chỗ ghi "dùng lại ảnh" trong Excel (ví dụ C6 dùng C4) tự lấy ảnh kia.
+5. Ghi vào `quan-ly-anh.xlsx`:
    - **Sheet Danh sách:** trạng thái, ngày nhận, tên file, dung lượng, và 5 cột xanh ở cuối: kích thước thực tế, bản điện thoại thực tế, file gốc, cảnh báo (ảnh nhỏ hơn yêu cầu, vượt dung lượng, ảnh tự cắt nên xem lại…), giờ cập nhật.
    - **Sheet Nhật ký:** thêm một dòng cho mỗi việc đã làm (thêm, thay, gỡ, tự cắt).
    - Nếu Excel đang mở, trang web vẫn được cập nhật. Đóng Excel rồi chạy lại lệnh, không cần thêm ảnh, là phần Excel được ghi bù.
-5. Chuyển ảnh gốc sang `anh-moi/da-xu-ly/`.
+6. Chuyển ảnh gốc sang `anh-moi/da-xu-ly/`.
 
 Muốn thay ảnh thì bỏ ảnh mới cùng mã vào `anh-moi/` rồi chạy lại. Các lệnh khác:
 
